@@ -126,9 +126,15 @@ def read_source(unit, src_roots):
     cands = [f] + [os.path.join(r, f) for r in src_roots]
     # Java/JaCoCo: package path + file name; also try stripping leading folders
     cands += [os.path.join(r, *f.split("/")[k:]) for r in src_roots for k in range(1, 4)]
+    # Paths come from the report, which may not be trustworthy: only read files that
+    # resolve (symlinks and ".." included) to a place inside a source root.
+    allowed = [os.path.realpath(r) for r in (src_roots or ["."])]
     for c in cands:
-        if os.path.isfile(c):
-            return open(c, encoding="utf-8", errors="replace").read().split("\n")
+        real = os.path.realpath(c)
+        if not any(real == r or real.startswith(r.rstrip(os.sep) + os.sep) for r in allowed):
+            continue
+        if os.path.isfile(real):
+            return open(real, encoding="utf-8", errors="replace").read().split("\n")
     return None
 
 # ---------------------------------------------------------------- building the model

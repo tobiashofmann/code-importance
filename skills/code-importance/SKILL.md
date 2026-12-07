@@ -1,11 +1,13 @@
 ---
 name: code-importance
-description: Turns code-coverage reports (lcov, Cobertura, JaCoCo) from JavaScript, TypeScript, Java or ABAP projects into a change-impact screen on a Design canvas that shows how many tests run through each package, class and method, so it is clear where a change has a large effect. Use when someone wants to see the change risk or importance of code objects.
+description: Turns code-coverage reports (lcov, Cobertura, JaCoCo) from JavaScript, TypeScript, Java or ABAP projects into a change-impact screen, a self-contained HTML page that works locally (optionally also on a Design canvas), that shows how many tests run through each package, class and method, so it is clear where a change has a large effect. Use when someone wants to see the change risk or importance of code objects.
 ---
 
 # Code importance
 
-This skill turns a project's coverage data into one interactive screen on a Design canvas: **Change impact** (`Impact.dc.html`).
+This skill turns a project's coverage data into one interactive screen: **Change impact**.
+
+**The result of every run is a local HTML file** that the person can open by double-click: one self-contained file, no server, no network, no canvas needed. A Design canvas is an optional extra (step 5), never a replacement for the local file.
 
 The screen answers one question: how many tests run through a package, class, method or code line, and therefore how large is the effect of a change there? The colour scale runs from red (very high impact) through orange, yellow and light blue to blue (very low impact).
 
@@ -13,11 +15,15 @@ The screen is a finished template in `templates/Impact.dc.html`. You only supply
 
 ## Files of this skill
 
-- `scripts/coverage_to_model.py`: reads lcov, Cobertura XML and JaCoCo XML and writes the data model as JSON.
-- `scripts/inject_data.py`: puts the data model into the template or into an existing Impact artboard.
-- `templates/Impact.dc.html`: the change-impact screen.
+Paths are relative to this skill's folder.
 
-The template uses the **SAP Fiori Design System**: the shell bar, tabs, cards, buttons and switches come from it. The design system must therefore be installed on the canvas, in the folder `project/ds/sapfiori/`. See step 4.
+- `scripts/coverage_to_model.py`: reads lcov, Cobertura XML and JaCoCo XML and writes the data model as JSON.
+- `scripts/build_site.py`: builds the local HTML file from the data model (step 3).
+- `scripts/inject_data.py`: puts the data model into the template or into an existing Impact artboard on a canvas (step 5).
+- `templates/Impact.dc.html`: the change-impact screen, the single source for both outputs.
+- `assets/local-runtime.js`, `assets/local-runtime.css`: render the template in a plain browser, with SAP Horizon colours and look-alikes of the SAP Fiori components. `build_site.py` inlines them.
+
+On a Design canvas the template uses the **SAP Fiori Design System**, which must then be installed on the canvas (step 5). The local file does not need it.
 
 ## Step 1: Get the coverage data and the number of tests
 
@@ -65,7 +71,25 @@ The fields mean:
 - `rt`: distinct tests that reach the method.
 - `lines`: `[code, hits or null for not executable, line number]`.
 
-## Step 3: Insert the data
+## Step 3: Build the local HTML file (always)
+
+```bash
+python3 -I scripts/build_site.py model.json change-impact/index.html --title "<project name>"
+```
+
+- Write the file into the person's project root as `change-impact/index.html`, unless they name another path. Not into `coverage/`, `target/` or `build/`: test runs and `clean` tasks empty those folders.
+- The script prints the absolute path and a `file://` link. The file contains everything (data, logic, styles), works offline and can be passed on as a single file.
+- If the person has an edited canvas artboard and wants it locally, pass it with `--template path/to/Impact.dc.html`.
+
+## Step 4: Report the result
+
+Give the absolute path of the HTML file and how to open it (double-click, or `open <path>` on macOS, `xdg-open <path>` on Linux, `start <path>` on Windows). Add a short summary: number of packages, classes and methods, number of tests, the objects with very high impact, and the notes from `notes`.
+
+Do not finish a run without this file. If building it fails, fix the cause or say clearly that there is no local result.
+
+## Step 5 (optional): Put it on a Design canvas
+
+Only when the person asks for a canvas, or a canvas with the screen already exists. The local file from step 3 is delivered anyway.
 
 ```bash
 python3 -I scripts/inject_data.py model.json templates/Impact.dc.html out/project/Impact.dc.html
@@ -73,18 +97,16 @@ python3 -I scripts/inject_data.py model.json templates/Impact.dc.html out/projec
 
 If the screen already exists on a canvas, read its `project/Impact.dc.html` and pass it instead of the template. The script then only replaces the body of `getData()` and the default number of tests. Every other change made to the artboard is kept.
 
-## Step 4: Put it on the Design canvas
-
 Follow the instructions of the **Design** artifact type; they arrive when you read or create the canvas. For this skill also:
 
-1. **Existing canvas with the screen:** run step 3 with the existing file, then send only `project/Impact.dc.html`, not the index file.
+1. **Existing canvas with the screen:** run `inject_data.py` with the existing file, then send only `project/Impact.dc.html`, not the index file.
 2. **New canvas:** create it from the Design type, with the project name as title. Then:
    - **Install the design system:** use `list` (type "Design System") to find the *SAP Fiori Design System* and install it into the folder `project/ds/sapfiori/`, following the Design type's rules. The template points at this folder and at the global name `SAPFioriDesignSystem_c3afa4`. If the design system is not available, say so and ask how to continue. Without it the shell bar, tabs, cards and switches are missing.
    - **`project/canvas.json`:** one entry in `boards`: `Impact.dc.html` with x 0, y 0, w 1440, h 1400, title "Change impact", `"expand": "fill"` and `"is_interactive": true`. Also `order` `["Impact.dc.html"]` and `launch` `{"view":"focused","file":"Impact.dc.html"}`.
    - **Send** the index and `Impact.dc.html` together.
-3. Then give only the link and a short summary: number of packages, classes and methods, number of tests, the objects with very high impact, and the notes from `notes`. Don't check the canvas as well unless the person asks.
+3. Then add the canvas link to the result from step 4. Don't check the canvas as well unless the person asks.
 
-If the session has no Design type, write the file anyway and say that it is meant for a Design canvas.
+If the session has no Design type, skip this step: the local file is the result.
 
 ## What the screen shows (for explaining)
 
