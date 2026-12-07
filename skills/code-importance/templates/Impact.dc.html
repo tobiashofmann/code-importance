@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+
+    <head>
+        <meta charset="utf-8">
+        <title>Change impact</title>
+        <script src="./support.js"></script>
+        <link rel="stylesheet" href="ds/sapfiori/styles.css">
+        <link rel="stylesheet" href="ds/sapfiori/tokens/fonts.css">
+        <link rel="stylesheet" href="ds/sapfiori/tokens/sap-horizon.css">
+        <link rel="stylesheet" href="ds/sapfiori/tokens/sap-horizon-dark.css">
+        <link rel="stylesheet" href="ds/sapfiori/tokens/semantic.css">
+        <link rel="stylesheet" href="ds/sapfiori/tokens/spacing.css">
+        <link rel="stylesheet" href="ds/sapfiori/tokens/base.css">
+        <script src="ds/sapfiori/_ds_bundle.js"></script>
+    </head>
+
+    <body>
+        <x-dc>
+            <helmet>
+                <style>
+                    body {
+                        margin: 0;
+                        background: #f5f6f7
+                    }
+
+                    a {
+                        color: #0064d9
+                    }
+
+                    a:hover {
+                        color: #0064d9
+                    }
+
+                    .cv-row:hover {
+                        background: var(--sapList_Hover_Background)
+                    }
+
+                    .cv-link {
+                        background: none;
+                        border: 0;
+                        padding: 0;
+                        font: inherit;
+                        color: var(--sapLinkColor);
+                        cursor: pointer;
+                        text-align: left
+                    }
+
+                    .cv-link:hover {
+                        text-decoration: underline
+                    }
+
+                    .cv-link:focus-visible {
+                        outline: 2px solid var(--sapContent_FocusColor);
+                        outline-offset: 2px;
+                        border-radius: .25rem
+                    }
+                </style>
+            </helmet>
+            <div
+                style="min-height: 100vh; background: var(--sapBackgroundColor); color: var(--sapTextColor); font-family: var(--sapFontFamily); font-size: 0.875rem; display: flex; flex-direction: column">
+                <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.ShellBar" primary-title="Change impact"
+                    secondary-title="How many tests run through here?" profile-initials="QA"></x-import>
+                <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.TabContainer" tabs="{{tabs}}" selected="{{tab}}"
+                    on-change="{{setTab}}"></x-import>
+                <main
+                    style="width: 100%; max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 1.5rem 2rem 3rem; display: flex; flex-direction: column; gap: 1.25rem">
+
+                    <div
+                        style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.5rem; padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--sapTile_Background); box-shadow: var(--sapContent_Shadow0)">
+                        <div role="group" aria-label="Filter by impact"
+                            style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex: 1 1 520px">
+                            <span style="font-family: var(--sapFontSemiboldFamily); font-weight: 600; margin-right: 0.25rem">Impact:</span>
+                            <sc-for list="{{filterItems}}" as="f" hint-placeholder-count="5">
+                                <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Button" design="{{f.design}}"
+                                    pressed="{{f.on}}" aria-pressed="{{f.on}}" on-click="{{f.toggle}}"><span
+                                        style="display: inline-flex; align-items: center; gap: 0.5rem"><span aria-hidden="true"
+                                            style="display: inline-block; width: 1.5rem; height: 0.875rem; border-radius: 0.25rem; background: {{f.bg}}; box-shadow: inset 0 0 0 1px rgba(34,53,72,0.15)"></span>{{f.label}}
+                                        ({{f.count}})</span></x-import>
+                            </sc-for>
+                            <sc-if value="{{fActive}}" hint-placeholder-val="{{ false }}">
+                                <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Button" design="Transparent"
+                                    icon="decline" on-click="{{clearFilter}}">Reset filter</x-import>
+                            </sc-if>
+                            <span style="flex-basis: 100%; font-size: 0.75rem; color: var(--sapContent_LabelColor)">{{fSummary}}</span>
+                        </div>
+                        <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer">
+                            <span>Show percentages and levels in table and matrix</span>
+                            <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Switch" checked="{{showValues}}"
+                                on-change="{{toggleValues}}"></x-import>
+                        </label>
+                    </div>
+                    <sc-if value="{{isTable}}" hint-placeholder-val="{{ true }}">
+                        <div style="display: flex; flex-direction: column; gap: 1.25rem">
+                            <sc-if value="{{hasCrumbs}}" hint-placeholder-val="{{ true }}">
+                                <nav aria-label="Level"
+                                    style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-size: 0.875rem; color: var(--sapContent_LabelColor)">
+                                    <sc-for list="{{crumbs}}" as="cr" hint-placeholder-count="2">
+                                        <sc-if value="{{cr.isLink}}" hint-placeholder-val="{{ true }}">
+                                            <span style="display: inline-flex; align-items: center; gap: 0.375rem">
+                                                <button type="button" class="cv-link" onClick="{{cr.go}}"
+                                                    style="font-family: var(--fiori-font-mono); font-size: 0.8125rem">{{cr.label}}</button>
+                                                <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Icon"
+                                                    name="slim-arrow-right" size="0.75rem"></x-import>
+                                            </span>
+                                        </sc-if>
+                                        <sc-if value="{{cr.isCurrent}}" hint-placeholder-val="{{ false }}">
+                                            <span aria-current="page"
+                                                style="font-family: var(--fiori-font-mono); font-size: 0.8125rem; color: var(--sapTextColor); font-weight: 700">{{cr.label}}</span>
+                                        </sc-if>
+                                    </sc-for>
+                                </nav>
+                            </sc-if>
+
+
+                            <header
+                                style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem">
+                                <div style="display: flex; flex-direction: column; gap: 0.375rem; min-width: 0">
+                                    <span style="font-size: 0.75rem; color: var(--sapContent_LabelColor)">{{levelLabel}}</span>
+                                    <h1
+                                        style="margin: 0; font-family: var(--sapFontBlackFamily); font-weight: 900; font-size: 1.5rem; line-height: 1.2; word-break: break-word">
+                                        {{title}}</h1>
+                                </div>
+                                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap">
+                                    <sc-if value="{{hasParent}}" hint-placeholder-val="{{ false }}">
+                                        <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Button" design="Transparent"
+                                            icon="navigation-left-arrow" on-click="{{goUp}}">One level up</x-import>
+                                    </sc-if>
+                                    <sc-if value="{{showSort}}" hint-placeholder-val="{{ true }}">
+                                        <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.SegmentedButton"
+                                            items="{{sortItems}}" selected="{{sortKey}}" on-change="{{setSort}}"></x-import>
+                                    </sc-if>
+                                </div>
+                            </header>
+
+                            <section aria-label="Impact of this level"
+                                style="display: flex; flex-wrap: wrap; border-radius: 1rem; overflow: hidden; background: var(--sapTile_Background); box-shadow: var(--sapContent_Shadow0)">
+                                <div
+                                    style="flex: 1 1 240px; box-sizing: border-box; padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; background: {{cur.c.bg}}; color: {{cur.c.fg}}">
+                                    <span style="font-size: 0.75rem; font-weight: 700">Impact of a change</span>
+                                    <span
+                                        style="font-family: var(--sapFontBlackFamily); font-weight: 900; font-size: 2.25rem; line-height: 1.1">{{cur.c.label}}</span>
+                                    <span style="font-size: 0.875rem">{{cur.reach}} of {{tests}} tests run through here</span>
+                                </div>
+                                <div
+                                    style="flex: 999 1 460px; box-sizing: border-box; padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; justify-content: center; min-width: 0">
+                                    <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.MessageStrip"
+                                        design="{{impactDesign}}" hide-close-button="{{yes}}">{{impactMsg}}</x-import>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem">
+                                        <div style="display: flex; flex-direction: column; gap: 0.125rem"><span
+                                                style="font-size: 0.75rem; color: var(--sapContent_LabelColor)">Affected tests</span><span
+                                                style="font-family: var(--sapFontLightFamily); font-weight: 300; font-size: 2rem; line-height: 1.1">{{cur.reach}}</span>
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; gap: 0.125rem"><span
+                                                style="font-size: 0.75rem; color: var(--sapContent_LabelColor)">Share of all
+                                                tests</span><span
+                                                style="font-family: var(--sapFontLightFamily); font-weight: 300; font-size: 2rem; line-height: 1.1">{{cur.pct}}</span>
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; gap: 0.125rem"><span
+                                                style="font-size: 0.75rem; color: var(--sapContent_LabelColor)">Total calls</span><span
+                                                style="font-family: var(--sapFontLightFamily); font-weight: 300; font-size: 2rem; line-height: 1.1">{{callsText}}</span>
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; gap: 0.125rem"><span
+                                                style="font-size: 0.75rem; color: var(--sapContent_LabelColor)">{{childUnit}} with high
+                                                impact</span><span
+                                                style="font-family: var(--sapFontLightFamily); font-weight: 300; font-size: 2rem; line-height: 1.1">{{critical}}
+                                                <span
+                                                    style="font-size: 0.875rem; font-family: var(--sapFontFamily); color: var(--sapContent_LabelColor)">of
+                                                    {{childCount}}</span></span></div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Card" title="{{distTitle}}"
+                                subtitle="Level = share of tests that run through the object" avatar="bar-chart">
+                                <div style="padding: 0 1rem 1.25rem; display: flex; flex-direction: column; gap: 1rem">
+                                    <div role="img" aria-label="{{distAria}}"
+                                        style="display: flex; height: 1.25rem; border-radius: 0.375rem; overflow: hidden; gap: 2px; background: var(--sapNeutralBackground)">
+                                        <sc-for list="{{segments}}" as="sg" hint-placeholder-count="4">
+                                            <div style="{{sg.style}}"></div>
+                                        </sc-for>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem">
+                                        <sc-for list="{{legend}}" as="lg" hint-placeholder-count="5">
+                                            <div style="display: flex; gap: 0.625rem; align-items: flex-start">
+                                                <span aria-hidden="true"
+                                                    style="flex: none; width: 1rem; height: 1rem; margin-top: 0.125rem; border-radius: 0.25rem; background: {{lg.bg}}; box-shadow: inset 0 0 0 1px rgba(34,53,72,0.15)"></span>
+                                                <div style="display: flex; flex-direction: column; gap: 0.125rem; min-width: 0">
+                                                    <span style="font-weight: 700">{{lg.label}} <span
+                                                            style="font-weight: 400; color: var(--sapContent_LabelColor)">{{lg.range}}</span></span>
+                                                    <span
+                                                        style="color: var(--sapContent_LabelColor); font-size: 0.75rem">{{lg.meaning}}</span>
+                                                    <span style="font-size: 0.75rem">{{lg.countText}}</span>
+                                                </div>
+                                            </div>
+                                        </sc-for>
+                                    </div>
+                                </div>
+                            </x-import>
+
+                            <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Card" title="{{tableTitle}}"
+                                subtitle="{{tableSubtitle}}" avatar="list">
+                                <sc-if value="{{fEmpty}}" hint-placeholder-val="{{ false }}">
+                                    <p
+                                        style="margin: 0; padding: 1.5rem 1rem; text-align: center; color: var(--sapContent_LabelColor); border-top: 1px solid var(--sapList_BorderColor)">
+                                        No entries with the selected impact on this level.</p>
+                                </sc-if>
+                                <div style="overflow-x: auto; padding: 0 0 1rem">
+
+                                    <sc-if value="{{isCode}}" hint-placeholder-val="{{ false }}">
+                                        <div role="table" aria-label="Source code with impact"
+                                            style="min-width: 720px; border-top: 1px solid var(--sapList_BorderColor)">
+                                            <div role="row"
+                                                style="display: grid; grid-template-columns: {{cols}}; gap: 0 1rem; padding-left: 1rem; border-bottom: 1px solid var(--sapList_HeaderBorderColor); font-family: var(--sapFontSemiboldFamily); font-weight: 600">
+                                                <span role="columnheader" style="padding: 0.625rem 0; text-align: right">Line</span>
+                                                <span role="columnheader" style="padding: 0.625rem 0">Code</span>
+                                                <span role="columnheader" style="padding: 0.625rem 0; text-align: right">Hits</span>
+                                                <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span role="columnheader"
+                                                        style="padding: 0.625rem 0; text-align: right">Ratio</span></sc-if>
+                                                <span role="columnheader" style="padding: 0.625rem 1rem">Impact</span>
+                                            </div>
+                                            <sc-for list="{{codeRows}}" as="ln" hint-placeholder-count="8">
+                                                <div role="row" class="cv-row"
+                                                    style="display: grid; grid-template-columns: {{cols}}; gap: 0 1rem; align-items: stretch; padding-left: 1rem; border-bottom: 1px solid var(--sapList_BorderColor)">
+                                                    <span role="cell"
+                                                        style="padding: 0.3125rem 0; text-align: right; font-family: var(--fiori-font-mono); font-size: 0.8125rem; color: var(--sapContent_LabelColor)">{{ln.no}}</span>
+                                                    <span role="cell"
+                                                        style="padding: 0.3125rem 0; font-family: var(--fiori-font-mono); font-size: 0.8125rem; white-space: pre; overflow: hidden; text-overflow: ellipsis">{{ln.code}}</span>
+                                                    <span role="cell"
+                                                        style="padding: 0.3125rem 0; text-align: right; font-variant-numeric: tabular-nums">{{ln.hitsText}}</span>
+                                                    <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span role="cell"
+                                                            style="padding: 0.3125rem 0; text-align: right; font-variant-numeric: tabular-nums">{{ln.pctText}}</span></sc-if>
+                                                    <span role="cell" aria-label="{{ln.aria}}" style="{{ln.strip}}"><sc-if
+                                                            value="{{showValues}}"
+                                                            hint-placeholder-val="{{ false }}">{{ln.stripText}}</sc-if></span>
+                                                </div>
+                                            </sc-for>
+                                        </div>
+                                    </sc-if>
+
+                                    <sc-if value="{{isGrouped}}" hint-placeholder-val="{{ true }}">
+                                        <div role="table" aria-label="Classes by package with impact"
+                                            style="min-width: 600px; border-top: 1px solid var(--sapList_BorderColor)">
+                                            <div role="row"
+                                                style="display: grid; grid-template-columns: {{cols}}; gap: 0 1rem; padding-left: 1rem; border-bottom: 1px solid var(--sapList_HeaderBorderColor); font-family: var(--sapFontSemiboldFamily); font-weight: 600">
+                                                <span role="columnheader" style="padding: 0.625rem 0">{{groupHeader}}</span>
+                                                <span role="columnheader" style="padding: 0.625rem 0; text-align: right">Affected
+                                                    tests</span>
+                                                <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span role="columnheader"
+                                                        style="padding: 0.625rem 0; text-align: right">Share</span></sc-if>
+                                                <span role="columnheader" style="padding: 0.625rem 1rem">Impact</span>
+                                            </div>
+                                            <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+                                                <div role="row" class="cv-row"
+                                                    style="display: grid; grid-template-columns: {{cols}}; gap: 0 1rem; align-items: stretch; padding-left: 1rem; background: var(--sapNeutralBackground); border-bottom: 1px solid var(--sapList_BorderColor)">
+                                                    <span role="cell"
+                                                        style="padding: 0.625rem 0; display: flex; align-items: center; gap: 0.5rem; min-width: 0">
+                                                        <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Icon"
+                                                            name="product" size="1rem"></x-import>
+                                                        <button type="button" class="cv-link" onClick="{{g.open}}"
+                                                            style="font-family: var(--fiori-font-mono); font-weight: 700; color: var(--sapTextColor)">{{g.name}}</button>
+                                                    </span>
+                                                    <span role="cell"
+                                                        style="padding: 0.625rem 0; text-align: right; color: var(--sapContent_LabelColor)">{{g.meta}}</span>
+                                                    <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span role="cell"
+                                                            style="padding: 0.625rem 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{g.pct}}</span></sc-if>
+                                                    <span role="cell" aria-label="{{g.aria}}" style="{{g.strip}}"><sc-if
+                                                            value="{{showValues}}"
+                                                            hint-placeholder-val="{{ false }}">{{g.stripText}}</sc-if></span>
+                                                </div>
+                                                <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
+                                                    <div role="row" class="cv-row"
+                                                        style="display: grid; grid-template-columns: {{cols}}; gap: 0 1rem; align-items: stretch; padding-left: 2.75rem; border-bottom: 1px solid var(--sapList_BorderColor)">
+                                                        <span role="cell" style="padding: 0.5rem 0; min-width: 0">
+                                                            <button type="button" class="cv-link" onClick="{{r.open}}"
+                                                                style="font-family: var(--fiori-font-mono); font-size: 0.8125rem">{{r.name}}</button>
+                                                        </span>
+                                                        <span role="cell"
+                                                            style="padding: 0.5rem 0; text-align: right; color: var(--sapContent_LabelColor)">{{r.meta}}</span>
+                                                        <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span role="cell"
+                                                                style="padding: 0.5rem 0; text-align: right; font-variant-numeric: tabular-nums">{{r.pct}}</span></sc-if>
+                                                        <span role="cell" aria-label="{{r.aria}}" style="{{r.strip}}"><sc-if
+                                                                value="{{showValues}}"
+                                                                hint-placeholder-val="{{ false }}">{{r.stripText}}</sc-if></span>
+                                                    </div>
+                                                </sc-for>
+                                            </sc-for>
+                                        </div>
+                                    </sc-if>
+
+                                    <sc-if value="{{isFlat}}" hint-placeholder-val="{{ false }}">
+                                        <div role="table" aria-label="{{tableTitle}}"
+                                            style="min-width: 600px; border-top: 1px solid var(--sapList_BorderColor)">
+                                            <div role="row"
+                                                style="display: grid; grid-template-columns: {{cols}}; gap: 0 1rem; padding-left: 1rem; border-bottom: 1px solid var(--sapList_HeaderBorderColor); font-family: var(--sapFontSemiboldFamily); font-weight: 600">
+                                                <span role="columnheader" style="padding: 0.625rem 0">{{nameHeader}}</span>
+                                                <span role="columnheader"
+                                                    style="padding: 0.625rem 0; text-align: right">{{metaHeader}}</span>
+                                                <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span role="columnheader"
+                                                        style="padding: 0.625rem 0; text-align: right">Share</span></sc-if>
+                                                <span role="columnheader" style="padding: 0.625rem 1rem">Impact</span>
+                                            </div>
+                                            <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+                                                <div role="row" class="cv-row"
+                                                    style="display: grid; grid-template-columns: {{cols}}; gap: 0 1rem; align-items: stretch; padding-left: 1rem; border-bottom: 1px solid var(--sapList_BorderColor)">
+                                                    <span role="cell"
+                                                        style="padding: 0.625rem 0; display: flex; align-items: center; gap: 0.375rem; min-width: 0">
+                                                        <button type="button" class="cv-link" onClick="{{r.open}}"
+                                                            style="font-family: var(--fiori-font-mono); font-size: 0.8125rem">{{r.name}}</button>
+                                                        <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Icon"
+                                                            name="slim-arrow-right" size="0.75rem"
+                                                            color="var(--sapContent_LabelColor)"></x-import>
+                                                    </span>
+                                                    <span role="cell"
+                                                        style="padding: 0.625rem 0; text-align: right; color: var(--sapContent_LabelColor); font-variant-numeric: tabular-nums">{{r.meta}}</span>
+                                                    <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span role="cell"
+                                                            style="padding: 0.625rem 0; text-align: right; font-variant-numeric: tabular-nums">{{r.pct}}</span></sc-if>
+                                                    <span role="cell" aria-label="{{r.aria}}" style="{{r.strip}}"><sc-if
+                                                            value="{{showValues}}"
+                                                            hint-placeholder-val="{{ false }}">{{r.stripText}}</sc-if></span>
+                                                </div>
+                                            </sc-for>
+                                        </div>
+                                    </sc-if>
+
+                                </div>
+                            </x-import>
+
+                            <p
+                                style="margin: 0; font-size: 0.75rem; color: var(--sapContent_LabelColor); max-width: 72rem; line-height: 1.5">
+                                Impact = share of distinct tests that run through an object (affected tests ÷ all tests). Class and package:
+                                at least as many tests as their most-run method. Exact values need per-test coverage; from a plain lcov.info
+                                without test mapping they can only be approximated from call counts, where loops count several times. High
+                                impact means: a change here can break many tests. This view says nothing about test quality.</p>
+                        </div>
+                    </sc-if>
+                    <sc-if value="{{isMatrix}}" hint-placeholder-val="{{ false }}">
+                        <section aria-label="Impact matrix" style="display: flex; flex-direction: column; gap: 1rem">
+                            <nav aria-label="Scope"
+                                style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-size: 0.875rem; color: var(--sapContent_LabelColor)">
+                                <sc-for list="{{mCrumbs}}" as="cr" hint-placeholder-count="1">
+                                    <sc-if value="{{cr.isLink}}" hint-placeholder-val="{{ false }}">
+                                        <span style="display: inline-flex; align-items: center; gap: 0.375rem">
+                                            <button type="button" class="cv-link" onClick="{{cr.go}}"
+                                                style="font-family: var(--fiori-font-mono); font-size: 0.8125rem">{{cr.label}}</button>
+                                            <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.Icon" name="slim-arrow-right"
+                                                size="0.75rem"></x-import>
+                                        </span>
+                                    </sc-if>
+                                    <sc-if value="{{cr.isCurrent}}" hint-placeholder-val="{{ true }}">
+                                        <span aria-current="page"
+                                            style="font-family: var(--fiori-font-mono); font-size: 0.8125rem; color: var(--sapTextColor); font-weight: 700">{{cr.label}}</span>
+                                    </sc-if>
+                                </sc-for>
+                            </nav>
+                            <header
+                                style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem">
+                                <div style="display: flex; flex-direction: column; gap: 0.25rem">
+                                    <h2 style="margin: 0; font-family: var(--sapFontBlackFamily); font-weight: 900; font-size: 1.5rem">
+                                        {{mTitle}}</h2>
+                                    <span style="color: var(--sapContent_LabelColor)">{{mSub}}</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem"><span
+                                            style="color: var(--sapContent_LabelColor)">View:</span>
+                                        <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.SegmentedButton"
+                                            items="{{mViewItems}}" selected="{{mView}}" on-change="{{setMView}}"></x-import>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem"><span
+                                            style="color: var(--sapContent_LabelColor)">Level:</span>
+                                        <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.SegmentedButton"
+                                            items="{{mLevelItems}}" selected="{{mLevel}}" on-change="{{setMLevel}}"></x-import>
+                                    </div>
+                                    <sc-if value="{{isMCls}}" hint-placeholder-val="{{ false }}">
+                                        <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.SegmentedButton"
+                                            items="{{mGroupClsItems}}" selected="{{mGroupCls}}" on-change="{{setMGroupCls}}"></x-import>
+                                    </sc-if>
+                                    <sc-if value="{{isMMth}}" hint-placeholder-val="{{ false }}">
+                                        <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.SegmentedButton"
+                                            items="{{mGroupMthItems}}" selected="{{mGroupMth}}" on-change="{{setMGroupMth}}"></x-import>
+                                    </sc-if>
+                                    <x-import component-from-global-scope="SAPFioriDesignSystem_c3afa4.SegmentedButton"
+                                        items="{{sortItems}}" selected="{{sortKey}}" on-change="{{setSort}}"></x-import>
+                                </div>
+                            </header>
+                            <sc-if value="{{isTiles}}" hint-placeholder-val="{{ false }}">
+                                <div
+                                    style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; padding: 1.25rem; border-radius: 1rem; background: var(--sapGroup_ContentBackground); box-shadow: var(--sapContent_Shadow0)">
+                                    <sc-for list="{{mTop.tiles}}" as="t0" hint-placeholder-count="3">
+                                        <button type="button" title="{{t0.full}}" aria-label="{{t0.aria}}" onClick="{{t0.open}}"
+                                            style="{{t0.style}}">
+                                            <span
+                                                style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fiori-font-mono); font-size: 0.75rem; font-weight: 700">{{t0.name}}</span>
+                                            <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span
+                                                    style="font-size: 0.6875rem">{{t0.valText}}</span></sc-if>
+                                        </button>
+                                    </sc-for>
+                                    <sc-for list="{{mTop.subs}}" as="f1" hint-placeholder-count="2">
+                                        <div role="group" aria-label="{{f1.kind}} {{f1.name}}" style="{{f1.frameStyle}}">
+                                            <button type="button" onClick="{{f1.open}}" aria-label="{{f1.aria}}" style="{{f1.bandStyle}}">
+                                                <span style="font-size: 0.6875rem; opacity: 0.85">{{f1.kind}}</span>
+                                                <span
+                                                    style="font-family: var(--fiori-font-mono); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f1.name}}</span>
+                                                <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span
+                                                        style="margin-left: auto; padding-left: 0.75rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap">{{f1.valText}}</span></sc-if>
+                                            </button>
+                                            <div
+                                                style="display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem; align-items: flex-start">
+                                                <sc-for list="{{f1.tiles}}" as="t1" hint-placeholder-count="3">
+                                                    <button type="button" title="{{t1.full}}" aria-label="{{t1.aria}}" onClick="{{t1.open}}"
+                                                        style="{{t1.style}}">
+                                                        <span
+                                                            style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fiori-font-mono); font-size: 0.75rem; font-weight: 700">{{t1.name}}</span>
+                                                        <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span
+                                                                style="font-size: 0.6875rem">{{t1.valText}}</span></sc-if>
+                                                    </button>
+                                                </sc-for>
+                                                <sc-for list="{{f1.subs}}" as="f2" hint-placeholder-count="1">
+                                                    <div role="group" aria-label="{{f2.kind}} {{f2.name}}" style="{{f2.frameStyle}}">
+                                                        <button type="button" onClick="{{f2.open}}" aria-label="{{f2.aria}}"
+                                                            style="{{f2.bandStyle}}">
+                                                            <span style="font-size: 0.6875rem; opacity: 0.85">{{f2.kind}}</span>
+                                                            <span
+                                                                style="font-family: var(--fiori-font-mono); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f2.name}}</span>
+                                                            <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span
+                                                                    style="margin-left: auto; padding-left: 0.75rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap">{{f2.valText}}</span></sc-if>
+                                                        </button>
+                                                        <div
+                                                            style="display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem; align-items: flex-start">
+                                                            <sc-for list="{{f2.tiles}}" as="t2" hint-placeholder-count="3">
+                                                                <button type="button" title="{{t2.full}}" aria-label="{{t2.aria}}"
+                                                                    onClick="{{t2.open}}" style="{{t2.style}}">
+                                                                    <span
+                                                                        style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fiori-font-mono); font-size: 0.75rem; font-weight: 700">{{t2.name}}</span>
+                                                                    <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span
+                                                                            style="font-size: 0.6875rem">{{t2.valText}}</span></sc-if>
+                                                                </button>
+                                                            </sc-for>
+                                                            <sc-for list="{{f2.subs}}" as="f3" hint-placeholder-count="1">
+                                                                <div role="group" aria-label="{{f3.kind}} {{f3.name}}"
+                                                                    style="{{f3.frameStyle}}">
+                                                                    <button type="button" onClick="{{f3.open}}" aria-label="{{f3.aria}}"
+                                                                        style="{{f3.bandStyle}}">
+                                                                        <span style="font-size: 0.6875rem; opacity: 0.85">{{f3.kind}}</span>
+                                                                        <span
+                                                                            style="font-family: var(--fiori-font-mono); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f3.name}}</span>
+                                                                        <sc-if value="{{showValues}}"
+                                                                            hint-placeholder-val="{{ false }}"><span
+                                                                                style="margin-left: auto; padding-left: 0.75rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap">{{f3.valText}}</span></sc-if>
+                                                                    </button>
+                                                                    <div
+                                                                        style="display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem; align-items: flex-start">
+                                                                        <sc-for list="{{f3.tiles}}" as="t3" hint-placeholder-count="3">
+                                                                            <button type="button" title="{{t3.full}}"
+                                                                                aria-label="{{t3.aria}}" onClick="{{t3.open}}"
+                                                                                style="{{t3.style}}">
+                                                                                <span
+                                                                                    style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fiori-font-mono); font-size: 0.75rem; font-weight: 700">{{t3.name}}</span>
+                                                                                <sc-if value="{{showValues}}"
+                                                                                    hint-placeholder-val="{{ false }}"><span
+                                                                                        style="font-size: 0.6875rem">{{t3.valText}}</span></sc-if>
+                                                                            </button>
+                                                                        </sc-for>
+                                                                        <sc-for list="{{f3.subs}}" as="f4" hint-placeholder-count="1">
+                                                                            <div role="group" aria-label="{{f4.kind}} {{f4.name}}"
+                                                                                style="{{f4.frameStyle}}">
+                                                                                <button type="button" onClick="{{f4.open}}"
+                                                                                    aria-label="{{f4.aria}}" style="{{f4.bandStyle}}">
+                                                                                    <span
+                                                                                        style="font-size: 0.6875rem; opacity: 0.85">{{f4.kind}}</span>
+                                                                                    <span
+                                                                                        style="font-family: var(--fiori-font-mono); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f4.name}}</span>
+                                                                                    <sc-if value="{{showValues}}"
+                                                                                        hint-placeholder-val="{{ false }}"><span
+                                                                                            style="margin-left: auto; padding-left: 0.75rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap">{{f4.valText}}</span></sc-if>
+                                                                                </button>
+                                                                                <div
+                                                                                    style="display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem; align-items: flex-start">
+                                                                                    <sc-for list="{{f4.tiles}}" as="t4"
+                                                                                        hint-placeholder-count="3">
+                                                                                        <button type="button" title="{{t4.full}}"
+                                                                                            aria-label="{{t4.aria}}" onClick="{{t4.open}}"
+                                                                                            style="{{t4.style}}">
+                                                                                            <span
+                                                                                                style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fiori-font-mono); font-size: 0.75rem; font-weight: 700">{{t4.name}}</span>
+                                                                                            <sc-if value="{{showValues}}"
+                                                                                                hint-placeholder-val="{{ false }}"><span
+                                                                                                    style="font-size: 0.6875rem">{{t4.valText}}</span></sc-if>
+                                                                                        </button>
+                                                                                    </sc-for>
+
+                                                                                </div>
+                                                                            </div>
+                                                                        </sc-for>
+                                                                    </div>
+                                                                </div>
+                                                            </sc-for>
+                                                        </div>
+                                                    </div>
+                                                </sc-for>
+                                            </div>
+                                        </div>
+                                    </sc-for>
+                                </div>
+                            </sc-if>
+                            <sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}">
+                                <div
+                                    style="display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; border-radius: 1rem; background: var(--sapGroup_ContentBackground); box-shadow: var(--sapContent_Shadow0)">
+                                    <sc-if value="{{isPkgBoxes}}" hint-placeholder-val="{{ true }}">
+                                        <div style="overflow-x: auto; max-width: 100%">
+                                            <div role="group" aria-label="Packages in the grid" style="{{pSize}}">
+                                                <sc-for list="{{pTree}}" as="pn" hint-placeholder-count="12">
+                                                    <sc-if value="{{pn.isArea}}" hint-placeholder-val="{{ false }}">
+                                                        <div aria-hidden="true" style="{{pn.style}}"></div>
+                                                    </sc-if>
+                                                    <sc-if value="{{pn.isPill}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true"
+                                                            style="{{pn.style}}">{{pn.pill}}</span></sc-if>
+                                                    <sc-if value="{{pn.isHeadBtn}}" hint-placeholder-val="{{ false }}">
+                                                        <button type="button" title="{{pn.full}}" aria-label="{{pn.aria}}"
+                                                            onClick="{{pn.open}}" style="{{pn.style}}">
+                                                            <span aria-hidden="true" style="{{pn.swatch}}"></span>
+                                                            <span
+                                                                style="min-width: 0; white-space: normal; line-height: 1.25; font-size: 0.875rem; font-weight: 600">{{pn.name}}</span>
+                                                        </button>
+                                                    </sc-if>
+                                                    <sc-if value="{{pn.isBtn}}" hint-placeholder-val="{{ true }}">
+                                                        <button type="button" title="{{pn.full}}" aria-label="{{pn.aria}}"
+                                                            onClick="{{pn.open}}" style="{{pn.style}}">
+                                                            <span
+                                                                style="max-width: 100%; white-space: normal; line-height: 1.25; font-size: 0.8125rem">{{pn.name}}</span>
+                                                            <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span
+                                                                    style="font-size: 0.6875rem; color: var(--sapContent_LabelColor)">{{pn.valText}}</span></sc-if>
+                                                        </button>
+                                                    </sc-if>
+                                                </sc-for>
+                                            </div>
+                                        </div>
+                                    </sc-if>
+                                    <sc-if value="{{isCellGrid}}" hint-placeholder-val="{{ false }}">
+                                        <div style="overflow-x: auto; max-width: 100%">
+                                            <div role="group" aria-label="Grid of objects"
+                                                style="display: grid; grid-template-columns: {{gCols}}; grid-auto-rows: {{gRowH}}; width: max-content; background: var(--sapTile_Background)">
+                                                <sc-for list="{{gCells}}" as="gc" hint-placeholder-count="12">
+                                                    <button type="button" title="{{gc.full}}" aria-label="{{gc.aria}}" onClick="{{gc.open}}"
+                                                        style="{{gc.style}}"><span style="{{gc.inner}}">
+                                                            <sc-if value="{{gc.hasLabel}}" hint-placeholder-val="{{ false }}"><span
+                                                                    style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.02em; opacity: 0.85; margin-bottom: auto">{{gc.label}}</span></sc-if>
+                                                            <span
+                                                                style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fiori-font-mono); font-size: 0.75rem; font-weight: 700">{{gc.name}}</span>
+                                                            <sc-if value="{{showValues}}" hint-placeholder-val="{{ false }}"><span
+                                                                    style="font-size: 0.6875rem">{{gc.valText}}</span></sc-if>
+                                                        </span>
+                                                    </button>
+                                                </sc-for>
+                                            </div>
+                                        </div>
+                                        <sc-if value="{{hasGroups}}" hint-placeholder-val="{{ true }}">
+                                            <div style="display: flex; flex-direction: column; gap: 0.5rem">
+                                                <span
+                                                    style="font-size: 0.75rem; font-family: var(--sapFontSemiboldFamily); font-weight: 600">Frames
+                                                    in the grid</span>
+                                                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+                                                    <sc-for list="{{gGroups}}" as="gg" hint-placeholder-count="4">
+                                                        <button type="button" class="cv-row" onClick="{{gg.open}}" aria-label="{{gg.aria}}"
+                                                            style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.625rem; border: {{gg.border}}; border-radius: 0.375rem; background: var(--sapTile_Background); color: var(--sapTextColor); cursor: pointer; font: inherit">
+                                                            <span aria-hidden="true"
+                                                                style="display: inline-block; width: 1.25rem; height: 0.875rem; border-radius: 0.1875rem; background: {{gg.bg}}"></span>
+                                                            <span
+                                                                style="font-size: 0.6875rem; color: var(--sapContent_LabelColor)">{{gg.kind}}</span>
+                                                            <span
+                                                                style="font-family: var(--fiori-font-mono); font-size: 0.75rem; font-weight: 700">{{gg.name}}</span>
+                                                            <span
+                                                                style="font-size: 0.6875rem; color: var(--sapContent_LabelColor)">{{gg.meta}}</span>
+                                                        </button>
+                                                    </sc-for>
+                                                </div>
+                                            </div>
+                                        </sc-if>
+                                    </sc-if>
+                                </div>
+                            </sc-if>
+                            <div
+                                style="display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; font-size: 0.75rem; color: var(--sapContent_LabelColor)">
+                                <sc-for list="{{legend}}" as="lg" hint-placeholder-count="5">
+                                    <span style="display: inline-flex; align-items: center; gap: 0.375rem"><span aria-hidden="true"
+                                            style="display: inline-block; width: 1.25rem; height: 0.75rem; border-radius: 0.1875rem; background: {{lg.bg}}"></span><span
+                                            style="color: var(--sapTextColor); font-weight: 700">{{lg.label}}</span> {{lg.range}}</span>
+                                </sc-for>
+                                <span style="flex-basis: 100%">{{mHint}} {{mFrameHint}}</span>
+                            </div>
+                        </section>
+                    </sc-if>
+                </main>
+            </div>
+        </x-dc>
+        <script type="text/x-dc" data-dc-script
+            data-props='{"tests":{"editor":"int","default":/*@@TESTS@@*/240,"min":1,"max":100000,"section":"Daten"},"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  getData() {
+    /*@@COVERAGE_DATA@@*/
+    return [];
+  }
+
+  renderVals() {
+    const s = this.state || {};
+    const tab = s.tab || 'table';
+    const p = s.p ?? null, c = s.c ?? null, m = s.m ?? null;
+    const sortKey = s.sort || 'struct';
+    const showValues = !!s.showValues;
+    const T = Math.max(1, Number(this.props.tests ?? 240));
+    const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
+    const fmtPct = (r) => Math.round(r * 100).toLocaleString('en-US') + '%';
+
+    const LVL = {
+      vh: { key: 'vh', label: 'Very high', bg: 'var(--sapIndicationColor_2)', fg: '#ffffff', range: '≥ 90%', meaning: 'Almost every test runs through here', strip: 'Negative' },
+      h: { key: 'h', label: 'High', bg: 'var(--sapCriticalElementColor)', fg: '#131e29', range: '60–89%', meaning: 'Large share of tests affected', strip: 'Critical' },
+      m: { key: 'm', label: 'Medium', bg: 'var(--sapContent_Illustrative_Color26)', fg: '#131e29', range: '30–59%', meaning: 'Noticeable share of tests affected', strip: 'Information' },
+      l: { key: 'l', label: 'Low', bg: 'var(--sapAccentBackgroundColor6)', fg: '#131e29', range: '10–29%', meaning: 'Few tests affected', strip: 'Information' },
+      vl: { key: 'vl', label: 'Very low', bg: 'var(--sapInformationColor)', fg: '#ffffff', range: '< 10%', meaning: 'Hardly any test affected', strip: 'Positive' }
+    };
+    const ORDER = ['vh', 'h', 'm', 'l', 'vl'];
+    const keyOf = (r) => r >= 0.9 ? 'vh' : r >= 0.6 ? 'h' : r >= 0.3 ? 'm' : r >= 0.1 ? 'l' : 'vl';
+    const imp = (reach) => {
+      const ratio = Math.min(reach, T) / T;
+      return { reach: Math.min(reach, T), ratio, c: LVL[keyOf(ratio)], pct: fmtPct(ratio) };
+    };
+
+    // ---- model ----
+    const flat = [], allClasses = [];
+    const build = (pk, parent, depth) => {
+      const node = { name: pk.pkg, parent, depth, path: parent ? parent.path.concat([pk.pkg]) : [pk.pkg] };
+      node.classes = pk.classes.map((cl) => {
+        let no = 20;
+        const methods = cl.methods.map((mt) => {
+          const entry = (mt.lines.find((l) => l[1] !== null && l[1] !== undefined) || [null, 0])[1];
+          const rt = Math.min(T, mt.rt ?? Math.min(entry, T));
+          const lines = mt.lines.map(([code, hits, ln]) => {
+            const exec = hits !== null && hits !== undefined;
+            const lr = exec && hits > 0 && entry > 0 ? Math.max(1, Math.round(rt * Math.min(1, hits / entry))) : 0;
+            return { no: ln != null ? (no++, ln) : no++, code, hits, exec, i: imp(lr) };
+          });
+          no += 2;
+          return { name: mt.name, lines, calls: entry, i: imp(rt) };
+        });
+        const reach = Math.max(0, ...methods.map((mt) => mt.i.reach));
+        const cls = { name: cl.name, pkg: node, methods, calls: methods.reduce((n, mt) => n + mt.calls, 0), i: imp(reach) };
+        methods.forEach((mt) => { mt.cls = cls; });
+        allClasses.push(cls);
+        return cls;
+      });
+      flat.push(node);
+      node.children = (pk.packages || []).map((ch) => build(ch, node, depth + 1));
+      const reach = Math.max(0, ...node.classes.map((cl) => cl.i.reach), ...node.children.map((ch) => ch.i.reach));
+      node.calls = node.classes.reduce((n, cl) => n + cl.calls, 0) + node.children.reduce((n, ch) => n + ch.calls, 0);
+      node.i = imp(reach);
+      return node;
+    };
+    const roots = this.getData().map((pk) => build(pk, null, 0));
+    const tablePkgs = flat.filter((pk) => pk.classes.length > 0).map((pk) => {
+      const reach = Math.max(0, ...pk.classes.map((cl) => cl.i.reach));
+      return { name: pk.name, label: pk.path.join(' / '), classes: pk.classes, calls: pk.classes.reduce((n, cl) => n + cl.calls, 0), i: imp(reach), node: pk };
+    });
+    tablePkgs.forEach((tp, ti) => { tp.node.tIndex = ti; tp.classes.forEach((cl, ci) => { cl.tIndex = ci; cl.methods.forEach((mt, mi) => { mt.tIndex = mi; }); }); });
+    const allMethods = allClasses.flatMap((cl) => cl.methods);
+
+    const go = (next) => () => this.setState(next);
+    const sortFn = (list) => sortKey === 'impact' ? list.slice().sort((x, y) => y.ratio - x.ratio) : list;
+
+    const filt = Array.isArray(s.filter) ? s.filter : [];
+    const fActive = filt.length > 0;
+    const match = (k) => !fActive || filt.indexOf(k) >= 0;
+    const fCount = { vh: 0, h: 0, m: 0, l: 0, vl: 0 };
+    let shown = 0, unit = '';
+
+    const mix = (x, y) => 'color-mix(in oklab, ' + x + ' 50%, ' + y + ')';
+    const paint = (items) => {
+      items.forEach((it, idx) => {
+        const cur = it.bg;
+        const top = idx > 0 ? mix(items[idx - 1].bg, cur) : cur;
+        const bot = idx < items.length - 1 ? mix(cur, items[idx + 1].bg) : cur;
+        it.strip = 'display: flex; align-items: center; justify-content: center; padding: 0 1rem; ' + (it.isGroup ? 'margin: 4px 0' : 'margin: 0 0 -1px; position: relative') + '; font-size: 0.75rem; font-weight: 700; white-space: nowrap; color: ' + it.fg + '; background: ' + cur;
+      });
+    };
+    const row = (o) => ({ ...o, bg: o.c.bg, fg: o.c.fg, stripText: o.c.label + ' · ' + o.pct, aria: 'Impact ' + o.c.label + ', ' + o.pct + ' of tests' });
+
+    // ================= TABLE =================
+    const isList = tab === 'cls' || tab === 'mth';
+    const P = !isList && p !== null ? tablePkgs[p] : null;
+    const C = P && c !== null ? P.classes[c] : null;
+    const M = C && m !== null ? C.methods[m] : null;
+    const level = M ? 3 : C ? 2 : P ? 1 : 0;
+    const node = M || C || P;
+    const ni = node ? node.i : imp(T);
+    const nodeName = M ? C.name + '→' + M.name : C ? C.name : P ? P.name : 'All packages';
+    const calls = node ? node.calls : roots.reduce((n, r) => n + r.calls, 0);
+
+    const crumbs = [{ label: 'All packages', go: go({ p: null, c: null, m: null }) }];
+    if (P) crumbs.push({ label: P.name, go: go({ c: null, m: null }) });
+    if (C) crumbs.push({ label: C.name, go: go({ m: null }) });
+    if (M) crumbs.push({ label: M.name, go: go({}) });
+    crumbs.forEach((cr, idx) => { cr.isCurrent = idx === crumbs.length - 1; cr.isLink = !cr.isCurrent; });
+    const goUp = () => { if (M) this.setState({ m: null }); else if (C) this.setState({ c: null }); else this.setState({ p: null }); };
+
+    // child objects of this level, for KPIs and distribution
+    const descPkgsT = (pk) => pk.children.flatMap((ch) => [ch].concat(descPkgsT(ch)));
+    const childObjs = tab === 'cls' ? allClasses : tab === 'mth' ? allMethods : level === 0 ? flat.filter((x) => x.parent || !x.children.length) : level === 1 ? P.classes : level === 2 ? C.methods : M.lines.filter((l) => l.exec);
+    const childUnit = tab === 'cls' ? 'Classes' : tab === 'mth' ? 'Methods' : ['Packages', 'Classes', 'Methods', 'Lines'][level];
+    const dist = { vh: 0, h: 0, m: 0, l: 0, vl: 0 };
+    childObjs.forEach((o) => { dist[o.i.c.key]++; });
+    const totalObjs = childObjs.length || 1;
+    const segments = ORDER.filter((k) => dist[k] > 0).map((k) => ({ style: 'flex: ' + dist[k] + ' 1 0; background: ' + LVL[k].bg }));
+    const legend = ORDER.map((k) => ({ ...LVL[k], count: dist[k], countText: dist[k] + ' ' + childUnit + (showValues ? ' · ' + fmtPct(dist[k] / totalObjs) : '') }));
+    const distAria = 'Distribution: ' + legend.map((l) => l.label + ' ' + l.count).join(', ');
+    const critical = dist.vh + dist.h;
+
+    let groups = [], rows = [], codeRows = [], tableTitle = '', tableSubtitle = '', nameHeader = '', metaHeader = '';
+    if (tab === 'table' || isList) {
+      unit = childUnit;
+      const mk = (o, name, meta, open) => ({ name, ratio: o.i.ratio, pct: o.i.pct, c: o.i.c, meta, open });
+      if (isList) {
+        // Overview tabs: all packages with their classes, or all classes with their methods, in one grouped table.
+        const toCls = (cl) => go({ tab: 'table', p: cl.pkg.tIndex, c: cl.tIndex, m: null });
+        if (tab === 'cls') {
+          groups = sortFn(tablePkgs.map((tp) => ({
+            ...mk(tp, tp.label, fmtInt(tp.i.reach) + ' tests · ' + tp.classes.length + (tp.classes.length === 1 ? ' class' : ' classes'), go({ tab: 'table', p: tp.node.tIndex, c: null, m: null })),
+            rows: sortFn(tp.classes.map((cl) => mk(cl, cl.name, fmtInt(cl.i.reach) + ' tests · ' + cl.methods.length + (cl.methods.length === 1 ? ' method' : ' methods'), toCls(cl))))
+          })));
+          tableTitle = 'Classes by package';
+          tableSubtitle = 'All packages with their classes · open a class to see its methods';
+        } else {
+          groups = sortFn(allClasses.map((cl) => ({
+            ...mk(cl, cl.name + '  ·  ' + cl.pkg.name, fmtInt(cl.i.reach) + ' tests · ' + cl.methods.length + (cl.methods.length === 1 ? ' method' : ' methods'), toCls(cl)),
+            rows: sortFn(cl.methods.map((mt) => mk(mt, mt.name, fmtInt(mt.i.reach) + ' tests', go({ tab: 'table', p: cl.pkg.tIndex, c: cl.tIndex, m: mt.tIndex }))))
+          })));
+          tableTitle = 'Methods by class';
+          tableSubtitle = 'All classes with their methods · open a method to see its code';
+        }
+        groups.forEach((g) => g.rows.forEach((r) => fCount[r.c.key]++));
+        groups = groups.map((g) => ({ ...g, rows: g.rows.filter((r) => match(r.c.key)) })).filter((g) => !fActive || g.rows.length > 0);
+        shown = groups.reduce((n, g) => n + g.rows.length, 0);
+        groups = groups.map((g) => ({ ...row(g), isGroup: true, rows: g.rows.map(row) }));
+        paint(groups.flatMap((g) => [g].concat(g.rows)));
+      } else if (level === 0) {
+        const nCls = (pk) => pk.classes.length + pk.children.reduce((n, ch) => n + nCls(ch), 0);
+        const pkMeta = (pk) => fmtInt(pk.i.reach) + ' tests · ' + nCls(pk) + (nCls(pk) === 1 ? ' class' : ' classes');
+        const openPk = (pk) => pk.tIndex !== undefined ? go({ p: pk.tIndex, c: null, m: null }) : go({ tab: 'matrix', mLevel: 'cls', mScope: { type: 'pkg', id: pk.name }, mGroupCls: 'pkg' });
+        groups = sortFn(roots.map((rt) => ({
+          ...mk(rt, rt.name, pkMeta(rt), openPk(rt)),
+          rows: sortFn(descPkgsT(rt).map((pk) => mk(pk, pk.path.slice(1).join(' / '), pkMeta(pk), openPk(pk))))
+        })));
+        groups.forEach((g) => g.rows.forEach((r) => fCount[r.c.key]++));
+        groups = groups.map((g) => ({ ...g, rows: g.rows.filter((r) => match(r.c.key)) })).filter((g) => !fActive || g.rows.length > 0);
+        shown = groups.reduce((n, g) => n + g.rows.length, 0);
+        groups = groups.map((g) => ({ ...row(g), isGroup: true, rows: g.rows.map(row) }));
+        paint(groups.flatMap((g) => [g].concat(g.rows)));
+        tableTitle = 'Packages';
+        tableSubtitle = 'Top-level packages with their sub-packages · open a package to see its classes';
+      } else if (level === 1 || level === 2) {
+        const src = level === 1 ? P.classes.map((cl, ci) => mk(cl, cl.name, fmtInt(cl.i.reach), go({ c: ci, m: null })))
+          : C.methods.map((mt, mi) => mk(mt, mt.name, fmtInt(mt.i.reach), go({ m: mi })));
+        rows = sortFn(src);
+        rows.forEach((r) => fCount[r.c.key]++);
+        rows = rows.filter((r) => match(r.c.key)); shown = rows.length;
+        rows = rows.map(row); paint(rows);
+        tableTitle = (level === 1 ? 'Classes (' : 'Methods (') + src.length + ')';
+        tableSubtitle = level === 1 ? 'Open a class to see its methods' : 'Open a method to see its code';
+        nameHeader = level === 1 ? 'Class' : 'Method';
+        metaHeader = 'Affected tests';
+      } else {
+        codeRows = M.lines.map((l) => ({
+          no: l.no, code: l.code, exec: l.exec, notExec: !l.exec,
+          hitsText: l.exec ? fmtInt(l.hits) : '', pctText: l.exec ? l.i.pct : '', c: l.i.c
+        }));
+        codeRows.forEach((r) => { if (r.exec) fCount[r.c.key]++; });
+        if (fActive) codeRows = codeRows.filter((r) => r.exec && match(r.c.key));
+        shown = codeRows.length;
+        codeRows.forEach((r, idx) => {
+          if (r.exec) { r.bg = r.c.bg; r.fg = r.c.fg; r.stripText = r.c.label + ' · ' + r.pctText; r.aria = 'Impact ' + r.c.label; return; }
+          let pv = null, nx = null;
+          for (let j = idx - 1; j >= 0; j--) if (codeRows[j].exec) { pv = codeRows[j].c.bg; break; }
+          for (let j = idx + 1; j < codeRows.length; j++) if (codeRows[j].exec) { nx = codeRows[j].c.bg; break; }
+          r.bg = 'transparent';
+          r.fg = 'transparent'; r.stripText = ''; r.aria = 'not executable';
+        });
+        paint(codeRows);
+        tableTitle = 'Source code (' + M.lines.length + ' lines)';
+        tableSubtitle = C.name + ' · Package ' + P.name;
+      }
+    }
+
+    const k = ni.c.key;
+    const impactMsg = level === 0
+      ? critical + ' of ' + childObjs.length + ' ' + (childUnit === 'Packages' ? 'packages' : childUnit) + ' have a very high or high impact. Changes there affect most of the ' + fmtInt(T) + ' tests.'
+      : (k === 'vh' || k === 'h')
+        ? 'A change to ' + nodeName + ' affects ' + fmtInt(ni.reach) + ' of ' + fmtInt(T) + ' tests (' + ni.pct + '). Coordinate changes and plan a full test run.'
+        : k === 'm'
+          ? 'A change to ' + nodeName + ' affects ' + fmtInt(ni.reach) + ' of ' + fmtInt(T) + ' tests (' + ni.pct + '). Run the affected tests along with the change.'
+          : 'A change to ' + nodeName + ' affects ' + fmtInt(ni.reach) + ' of ' + fmtInt(T) + ' tests (' + ni.pct + '). Low impact on the test suite.';
+    const impactDesign = level === 0 ? (critical > 0 ? 'Critical' : 'Information') : ni.c.strip;
+
+    // ================= MATRIX =================
+    const mLevel = s.mLevel || 'pkg';
+    const mGroupCls = s.mGroupCls || 'pkg';
+    const mGroupMth = s.mGroupMth || 'cls';
+    const scope = s.mScope || null;
+    const scopePkg = scope && scope.type === 'pkg' ? flat.find((x) => x.name === scope.id) : null;
+    const scopeCls = scope && scope.type === 'cls' ? allClasses.find((x) => x.name === scope.id) : null;
+
+    const SIZE = { pkg: [140, 150, 72], cls: [128, 140, 60], mth: [112, 120, 50] };
+    const zoomPkg = (pk) => () => this.setState({ mLevel: 'cls', mScope: { type: 'pkg', id: pk.name }, mGroupCls: 'pkg' });
+    const zoomCls = (cl) => () => this.setState({ mLevel: 'mth', mScope: { type: 'cls', id: cl.name }, mGroupMth: mGroupMth === 'none' ? 'cls' : mGroupMth });
+    const openCode = (mt) => () => this.setState({ tab: 'table', p: mt.cls.pkg.tIndex, c: mt.cls.tIndex, m: mt.tIndex });
+
+    const tileOf = (kind, obj, open) => {
+      const col = obj.i.c, dim = fActive && !match(col.key);
+      const sz = SIZE[kind];
+      if (tab === 'matrix') fCount[col.key]++;
+      const w = Math.round(sz[0] + sz[1] * obj.i.ratio);
+      return {
+        name: obj.name, full: (kind === 'mth' ? obj.cls.name + '→' : '') + obj.name, ratio: obj.i.ratio,
+        aria: obj.name + ': Impact ' + col.label + ', ' + fmtInt(obj.i.reach) + ' of ' + fmtInt(T) + ' tests' + (dim ? ' (hidden by filter)' : ''),
+        valText: fmtInt(obj.i.reach) + ' tests · ' + obj.i.pct, open, dim,
+        style: 'width: ' + w + 'px; height: ' + sz[2] + 'px; box-sizing: border-box; border: 0; border-radius: 0.375rem; padding: 0.375rem 0.625rem; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0.125rem; cursor: pointer; text-align: left; background: ' + col.bg + '; color: ' + col.fg + '; opacity: ' + (dim ? 0.14 : 1) + '; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12)'
+      };
+    };
+    const sortTiles = (list) => sortKey === 'impact' ? list.slice().sort((x, y) => y.ratio - x.ratio) : list;
+    const frameOf = (kind, obj, depth, tiles, subs, open) => {
+      const col = obj.i.c;
+      return {
+        kind: kind === 'pkg' ? 'Package' : 'Class', name: obj.name, valText: fmtInt(obj.i.reach) + ' tests · ' + obj.i.pct, open,
+        aria: (kind === 'pkg' ? 'Package ' : 'Class ') + obj.name + ': Impact ' + col.label + '. Zoom in',
+        tiles: sortTiles(tiles), subs,
+        frameStyle: 'display: flex; flex-direction: column; flex: 0 1 auto; max-width: 100%; border-radius: 0.5rem; overflow: hidden; border: ' + (kind === 'pkg' ? '2px solid ' : '1px dashed ') + col.bg + '; background: ' + (depth % 2 === 1 ? 'var(--sapTile_Background)' : 'var(--sapBackgroundColor)'),
+        bandStyle: 'display: flex; align-items: center; gap: 0.5rem; width: 100%; box-sizing: border-box; border: 0; margin: 0; padding: ' + (kind === 'pkg' ? '0.5rem 0.75rem' : '0.3125rem 0.75rem') + '; text-align: left; cursor: pointer; background: ' + col.bg + '; color: ' + col.fg
+      };
+    };
+    const MAXD = 4;
+    const descPkgs = (pk) => pk.children.flatMap((ch) => [ch].concat(descPkgs(ch)));
+    const inScopeCls = (cl) => scopeCls ? cl === scopeCls : true;
+    const subtreeCls = (pk) => pk.classes.filter(inScopeCls).concat(pk.children.flatMap(subtreeCls));
+    const scopeRoots = scopePkg ? [scopePkg] : scopeCls ? [scopeCls.pkg] : roots;
+
+    let mTop = { tiles: [], subs: [] }, mTitle = '', mCrumbs = [], mUnit = '', mCount = 0;
+    const mView = s.mView || 'grid';
+    let gCells = [], gGroups = [], gCols = 'repeat(1, 100px)', gRowH = '60px', pBoxes = [], pCells = [], pCols = 'repeat(1, 136px)', pTree = [], pSize = '';
+    const useMosaic = mView === 'grid' && (mLevel === 'pkg' || (mLevel === 'cls' && mGroupCls === 'pkg'));
+    if (tab === 'matrix') {
+      if (mLevel === 'pkg') {
+        const pkgFrame = (pk, depth) => {
+          const leaves = pk.children.filter((ch) => !ch.children.length);
+          const inner = pk.children.filter((ch) => ch.children.length);
+          if (depth >= MAXD) return frameOf('pkg', pk, depth, descPkgs(pk).map((d) => tileOf('pkg', d, zoomPkg(d))), [], zoomPkg(pk));
+          return frameOf('pkg', pk, depth, leaves.map((d) => tileOf('pkg', d, zoomPkg(d))), inner.map((ch) => pkgFrame(ch, depth + 1)), zoomPkg(pk));
+        };
+        mTop = { tiles: sortTiles(roots.filter((r) => !r.children.length).map((r) => tileOf('pkg', r, zoomPkg(r)))), subs: roots.filter((r) => r.children.length).map((r) => pkgFrame(r, 1)) };
+        mCount = flat.filter((x) => x.parent).length + roots.filter((r) => !r.children.length).length;
+        mUnit = 'Packages'; mTitle = 'All packages';
+      } else if (mLevel === 'cls') {
+        const clsTile = (cl) => tileOf('cls', cl, zoomCls(cl));
+        if (mGroupCls === 'none') {
+          const list = scopeRoots.flatMap(subtreeCls);
+          mTop = { tiles: sortTiles(list.map(clsTile)), subs: [] };
+          mCount = list.length;
+        } else {
+          const clsFrame = (pk, depth) => {
+            if (depth >= MAXD) return frameOf('pkg', pk, depth, subtreeCls(pk).map(clsTile), [], zoomPkg(pk));
+            return frameOf('pkg', pk, depth, pk.classes.filter(inScopeCls).map(clsTile),
+              pk.children.filter((ch) => subtreeCls(ch).length).map((ch) => clsFrame(ch, depth + 1)), zoomPkg(pk));
+          };
+          mTop = { tiles: [], subs: scopeRoots.filter((r) => subtreeCls(r).length).map((r) => clsFrame(r, 1)) };
+          mCount = scopeRoots.flatMap(subtreeCls).length;
+        }
+        mUnit = 'Classes'; mTitle = scopePkg ? 'Classes in ' + scopePkg.name : 'All classes';
+      } else {
+        const mthTile = (mt) => tileOf('mth', mt, openCode(mt));
+        const clsList = scopeRoots.flatMap(subtreeCls);
+        const clsBox = (cl, depth) => frameOf('cls', cl, depth, cl.methods.map(mthTile), [], zoomCls(cl));
+        if (mGroupMth === 'none') {
+          mTop = { tiles: sortTiles(clsList.flatMap((cl) => cl.methods).map(mthTile)), subs: [] };
+        } else if (mGroupMth === 'cls') {
+          mTop = { tiles: [], subs: clsList.map((cl) => clsBox(cl, 1)) };
+        } else {
+          const pkFrame = (pk, depth) => {
+            if (depth >= MAXD) return frameOf('pkg', pk, depth, subtreeCls(pk).flatMap((cl) => cl.methods).map(mthTile), [], zoomPkg(pk));
+            return frameOf('pkg', pk, depth, [],
+              pk.classes.filter(inScopeCls).map((cl) => clsBox(cl, depth + 1))
+                .concat(pk.children.filter((ch) => subtreeCls(ch).length).map((ch) => pkFrame(ch, depth + 1))), zoomPkg(pk));
+          };
+          mTop = { tiles: [], subs: scopeRoots.filter((r) => subtreeCls(r).length).map((r) => pkFrame(r, 1)) };
+        }
+        mCount = clsList.reduce((n, cl) => n + cl.methods.length, 0);
+        mUnit = 'Methods';
+        mTitle = scopeCls ? 'Methods of ' + scopeCls.name : scopePkg ? 'Methods in ' + scopePkg.name : 'All methods';
+      }
+      if (mView === 'grid') {
+        ORDER.forEach((kk) => { fCount[kk] = 0; });
+        const rootOf = (pk) => pk.parent ? rootOf(pk.parent) : pk;
+        const grp = (kind, obj, open) => ({ kind, obj, open, id: kind + ':' + obj.name });
+        if (useMosaic) {
+          const sortB = (list) => sortKey === 'impact' ? list.slice().sort((x, y) => y.ratio - x.ratio) : list;
+          // Checkerboard: everything sits on one grid of equal cells. A package is a rectangle of cells:
+          // its first cell carries its name, the other cells hold its classes / sub-packages. Each nesting level
+          // is inset a few pixels more, so a sub-package is always visibly inside (and smaller than) its parent.
+          const HEX = { vh: '#aa0808', h: '#e76500', m: '#ffdf72', l: '#d1efff', vl: '#0070f2' };
+          const rgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+          const shade = (key, d) => {
+            const t = Math.min(0.6, (d - 1) * 0.12);
+            const c = rgb(HEX[key]).map((v) => Math.round(v * (1 - t)));
+            const lum = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+            const L = 0.2126 * lum(c[0]) + 0.7152 * lum(c[1]) + 0.0722 * lum(c[2]);
+            const Ld = 0.2126 * lum(19) + 0.7152 * lum(30) + 0.0722 * lum(41);
+            return { bg: 'rgb(' + c.join(', ') + ')', fg: (1.05 / (L + 0.05)) >= ((L + 0.05) / (Ld + 0.05)) ? '#ffffff' : '#131e29' };
+          };
+          const CW = 168, CH = 96, COLS = 7;
+          const inset = (d) => 6 + (d - 1) * 6;
+          // skyline packing in cell units; pre = cells already taken (the name cell)
+          const pack = (items, width, pre) => {
+            const sky = new Array(width).fill(0);
+            (pre || []).forEach(([x, h]) => { sky[x] = Math.max(sky[x], h); });
+            items.forEach((it) => {
+              let best = null;
+              for (let x = 0; x + it.w <= width; x++) {
+                let y = 0; for (let k = x; k < x + it.w; k++) if (sky[k] > y) y = sky[k];
+                if (!best || y < best.y) best = { x, y };
+              }
+              it.x = best.x; it.y = best.y;
+              for (let k = best.x; k < best.x + it.w; k++) sky[k] = best.y + it.h;
+            });
+            return Math.max(0, ...sky);
+          };
+          const order = (list) => sortKey === 'impact'
+            ? list.slice().sort((a, b) => b.ratio - a.ratio)
+            : list.slice().sort((a, b) => (b.w * b.h) - (a.w * a.h) || (b.h - a.h));
+          const nClsT = (pk) => subtreeCls(pk).length;
+          const label = (t) => t.replace(/_/g, '_​');
+          const leafOf = (obj, d, isCls) => {
+            const col = obj.i.c;
+            fCount[col.key]++;
+            return { kind: 'leaf', obj, d, isCls, w: 1, h: 1, ratio: obj.i.ratio };
+          };
+          const boxOf = (pk, d) => {
+            let kids;
+            if (mLevel === 'pkg') kids = pk.children.map((ch) => ch.children.length ? boxOf(ch, d + 1) : leafOf(ch, d + 1, false));
+            else kids = pk.classes.filter(inScopeCls).map((cl) => leafOf(cl, d + 1, true))
+              .concat(pk.children.filter((ch) => nClsT(ch) > 0).map((ch) => boxOf(ch, d + 1)));
+            if (mLevel === 'pkg' && pk.parent) fCount[pk.i.c.key]++;
+            kids = order(kids);
+            const cells = 1 + kids.reduce((n, k) => n + k.w * k.h, 0);
+            // try every width and keep the one with the fewest empty cells (then the squarest)
+            let best = null;
+            const minW = Math.max(1, ...kids.map((k) => k.w));
+            for (let tw = minW; tw <= Math.min(COLS, Math.max(minW, cells)); tw++) {
+              const th = pack(kids, tw, [[0, 1]]);
+              const score = tw * th * 10 + Math.abs(tw - th * 2);
+              if (!best || score < best.score) best = { score, tw, th, pos: kids.map((k) => [k.x, k.y]) };
+            }
+            kids.forEach((k, ix) => { k.x = best.pos[ix][0]; k.y = best.pos[ix][1]; });
+            const w = best.tw, h = best.th;
+            return { kind: 'box', obj: pk, d, w, h: Math.max(1, h), kids, ratio: pk.i.ratio };
+          };
+          const startRoots = mLevel === 'pkg' ? roots : scopeRoots.filter((r) => nClsT(r) > 0);
+          let top = order(startRoots.map((rt) => (mLevel === 'pkg' && !rt.children.length) ? leafOf(rt, 1, false) : boxOf(rt, 1)));
+          const totalH = pack(top, COLS);
+          // flatten with absolute cell coordinates; parents before children so they paint underneath
+          const flatN = [];
+          const place = (n, ox, oy) => {
+            const ax = ox + n.x, ay = oy + n.y;
+            flatN.push({ n, ax, ay });
+            if (n.kind === 'box') n.kids.forEach((k) => place(k, ax, ay));
+          };
+          top.forEach((n) => place(n, 0, 0));
+          // Row heights follow the text: each grid row is as tall as its tallest label needs, and the whole row uses that height.
+          const wrapLines = (text, avail, charPx) => {
+            const parts = text.split('_').map((p, ix, arr) => p + (ix < arr.length - 1 ? '_' : ''));
+            let lines = 1, cur = 0;
+            parts.forEach((p) => {
+              const w = p.length * charPx;
+              if (cur > 0 && cur + w > avail) { lines++; cur = 0; }
+              cur += w;
+              while (cur > avail) { lines++; cur -= avail; }
+            });
+            return lines;
+          };
+          const MINH = 56;
+          const rowNeed = new Array(totalH).fill(MINH);
+          const leafNeed = (name, d) => {
+            const avail = CW - 2 * inset(d) - 6 - 2 - 20;
+            return 2 * inset(d) + 14 + 16 * wrapLines(name, avail, 8.2) + (showValues ? 16 : 0);
+          };
+          const headNeed = (name, d) => {
+            const avail = CW - 2 * inset(d) - 8 - 12 - 8 - 12;
+            return 18 * wrapLines(name, avail, 9.2) + 10;
+          };
+          flatN.forEach(({ n, ax, ay }) => {
+            if (n.kind === 'box') {
+              n.headH = headNeed(n.obj.name, n.d);
+              rowNeed[ay] = Math.max(rowNeed[ay], inset(n.d) + 6 + n.headH + 6);
+            } else if (n.d === 1) {
+              rowNeed[ay] = Math.max(rowNeed[ay], leafNeed(n.obj.name, 2) + 6);
+            } else {
+              rowNeed[ay] = Math.max(rowNeed[ay], leafNeed(n.obj.name, n.d));
+            }
+          });
+          const rowTop = [0];
+          rowNeed.forEach((h, ix) => { rowTop[ix + 1] = rowTop[ix] + h; });
+          const R = (ax, ay, w, h, d) => ({ l: ax * CW + inset(d), t: rowTop[ay] + inset(d), w: w * CW - 2 * inset(d), h: rowTop[ay + h] - rowTop[ay] - 2 * inset(d) });
+          const pos = (r) => 'position: absolute; left: ' + r.l + 'px; top: ' + r.t + 'px; width: ' + r.w + 'px; height: ' + r.h + 'px; box-sizing: border-box; margin: 0';
+          const LINE = '#d5dae1', INK = '#1d2d3e';
+          const cardStyle = (r, d, stage, dim) => pos(r) + '; background: ' + (d % 2 === 1 ? '#ffffff' : '#fafbfc') + '; border: 1px solid ' + LINE + '; border-top: 4px solid ' + stage + '; border-radius: 10px; box-shadow: ' + (d === 1 ? '0 1px 3px rgba(29,45,62,0.16)' : '0 1px 2px rgba(29,45,62,0.08)') + '; opacity: ' + (dim ? 0.3 : 1);
+          const pillStyle = (r, c) => 'position: absolute; left: ' + (r.l + 12) + 'px; top: ' + (r.t - 9) + 'px; height: 18px; min-width: 32px; box-sizing: border-box; padding: 0 0.5rem; border-radius: 9px; display: inline-flex; align-items: center; white-space: nowrap; font-size: 0.6875rem; font-weight: 600; background: ' + c.bg + '; color: ' + c.fg;
+          const leafStyle = (r, stage, dim) => pos(r) + '; background: color-mix(in oklab, ' + stage + ' 10%, white); border: 1px solid ' + LINE + '; border-left: 6px solid ' + stage + '; border-radius: 6px; box-shadow: 0 1px 2px rgba(29,45,62,0.12); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.125rem; padding: 0.25rem 0.625rem; overflow: hidden; cursor: pointer; text-align: left; font: inherit; color: ' + INK + '; opacity: ' + (dim ? 0.3 : 1);
+          pTree = [];
+          const pills = [];
+          flatN.forEach(({ n, ax, ay }) => {
+            const o = n.obj, col = o.i.c, dim = fActive && !match(col.key), stage = HEX[col.key];
+            const aria = (n.isCls ? 'Class ' : 'Package ') + o.name + ': Impact ' + col.label + ', ' + fmtInt(o.i.reach) + ' of ' + fmtInt(T) + ' tests' + (dim ? ' (hidden by filter)' : '') + '. Zoom in';
+            const common = { name: label(o.name), full: o.name, aria, valText: fmtInt(o.i.reach) + ' tests · ' + o.i.pct, swatch: 'display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 3px; margin-top: 2px; background: ' + stage };
+            const pillText = showValues ? col.label + ' · ' + o.i.pct : '';
+            if (n.kind === 'box' || n.d === 1) {
+              const r = R(ax, ay, n.w, n.h, n.d);
+              pTree.push({ isArea: true, isBtn: false, isPill: false, isHeadBtn: false, style: cardStyle(r, n.d, stage, dim) });
+              pills.push({ isArea: false, isBtn: false, isPill: true, isHeadBtn: false, pill: pillText, style: pillStyle(r, { bg: stage, fg: shade(col.key, 1).fg }) });
+              if (n.kind === 'box') {
+                const hr = R(ax, ay, 1, 1, n.d); hr.t += 6; hr.l += 4; hr.w -= 8; hr.h = n.headH;
+                pTree.push({ ...common, isArea: false, isBtn: false, isPill: false, isHeadBtn: true, open: zoomPkg(o),
+                  style: pos(hr) + '; display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.25rem 0.375rem; border: 0; background: transparent; cursor: pointer; text-align: left; font: inherit; color: ' + INK + '; opacity: ' + (dim ? 0.3 : 1) });
+              } else {
+                const lr = R(ax, ay, 1, 1, 2); lr.t += 6; lr.h -= 6;
+                pTree.push({ ...common, isArea: false, isBtn: true, isPill: false, isHeadBtn: false, open: zoomPkg(o), style: leafStyle(lr, stage, false) });
+              }
+            } else {
+              const r = R(ax, ay, 1, 1, n.d);
+              pTree.push({ ...common, isArea: false, isBtn: true, isPill: false, isHeadBtn: false, open: n.isCls ? zoomCls(o) : zoomPkg(o), style: leafStyle(r, stage, dim) });
+            }
+          });
+          // badges removed on request: the coloured top edge alone marks the package's stage
+          pSize = 'position: relative; width: ' + (COLS * CW) + 'px; height: ' + rowTop[totalH] + 'px; padding-top: 10px; box-sizing: content-box; background: #ffffff; font-family: var(--sapFontFamily)';
+        } else {
+        let items = [];
+        if (mLevel === 'pkg') {
+          items = flat.filter((x) => x.parent || !x.children.length).map((pk) => {
+            const innerPk = pk.children.length ? pk : (pk.parent && pk.parent.parent ? pk.parent : null);
+            return { obj: pk, kind: 'pkg', open: zoomPkg(pk), outer: grp('pkg', rootOf(pk), zoomPkg(rootOf(pk))), inner: innerPk && innerPk !== rootOf(pk) ? grp('pkg', innerPk, zoomPkg(innerPk)) : null };
+          });
+        } else if (mLevel === 'cls') {
+          const on = mGroupCls === 'pkg';
+          items = scopeRoots.flatMap(subtreeCls).map((cl) => ({ obj: cl, kind: 'cls', open: zoomCls(cl),
+            inner: on ? grp('pkg', cl.pkg, zoomPkg(cl.pkg)) : null,
+            outer: on && rootOf(cl.pkg) !== cl.pkg ? grp('pkg', rootOf(cl.pkg), zoomPkg(rootOf(cl.pkg))) : null }));
+        } else {
+          items = scopeRoots.flatMap(subtreeCls).flatMap((cl) => cl.methods).map((mt) => ({ obj: mt, kind: 'mth', open: openCode(mt),
+            inner: mGroupMth !== 'none' ? grp('cls', mt.cls, zoomCls(mt.cls)) : null,
+            outer: mGroupMth === 'clspkg' ? grp('pkg', mt.cls.pkg, zoomPkg(mt.cls.pkg)) : null }));
+        }
+        if (sortKey === 'impact') {
+          const firstIdx = {};
+          items.forEach((it, ix) => { [it.outer, it.inner].forEach((g) => { if (g && firstIdx[g.id] === undefined) firstIdx[g.id] = ix; }); });
+          const cmpG = (a, b) => {
+            if (!a && !b) return 0;
+            const d = b.obj.i.ratio - a.obj.i.ratio;
+            return d !== 0 ? d : firstIdx[a.id] - firstIdx[b.id];
+          };
+          items = items.map((it, ix) => ({ ...it, ix })).sort((a, b) =>
+            cmpG(a.outer, b.outer) || cmpG(a.inner, b.inner) || (b.obj.i.ratio - a.obj.i.ratio) || (a.ix - b.ix));
+        }
+        const n = items.length;
+        const N = Math.max(1, Math.min(n, Math.max(3, Math.min(14, Math.ceil(Math.sqrt(n * 2.2))))));
+        const CELL = { pkg: [176, 88], cls: [156, 76], mth: [136, 64] }[mLevel];
+        const at = (r, cc) => (r >= 0 && cc >= 0 && cc < N && r * N + cc < n) ? r * N + cc : -1;
+        const gid = (g) => g ? g.id : '';
+        const OUT = '3px solid var(--sapTextColor)';
+        const IN_PKG = '2px solid var(--sapTextColor)';
+        const IN_CLS = '2px dashed var(--sapTextColor)';
+        const SEP = '1px solid var(--sapTile_Background)';
+        const inLine = (it) => it.inner && it.inner.kind === 'cls' ? IN_CLS : IN_PKG;
+        const edge = (it) => it.outer ? OUT : it.inner ? inLine(it) : SEP;
+        const between = (a, b) => (a.outer || b.outer) && gid(a.outer) !== gid(b.outer) ? OUT
+          : (a.inner || b.inner) && gid(a.inner) !== gid(b.inner) ? ((a.inner || b.inner).kind === 'cls' ? IN_CLS : IN_PKG) : SEP;
+        const seen = {};
+        gCells = items.map((it, ix) => {
+          const r = Math.floor(ix / N), cc = ix % N;
+          // One black line per group boundary, then 3px of space on each side of it before the cells.
+          const NONE = '0 solid transparent';
+          const side = (j, owner) => {
+            if (j < 0) { const e = edge(it); return [e, e === SEP ? '0' : '3px']; }
+            const b = between(it, items[j]);
+            if (b === SEP) return [owner ? SEP : NONE, '0'];
+            return [owner ? b : NONE, '3px'];
+          };
+          const [top, pt] = side(at(r - 1, cc), true), [left, pl] = side(at(r, cc - 1), true);
+          const [right, pr] = side(at(r, cc + 1), false), [bottom, pb] = side(at(r + 1, cc), false);
+          const labels = [];
+          [it.outer, it.inner].forEach((g) => { if (g && !seen[g.id]) { seen[g.id] = 1; labels.push(g.obj.name); } });
+          const o = it.obj, col = o.i.c, dim = fActive && !match(col.key);
+          fCount[col.key]++;
+          return {
+            name: o.name, full: (it.kind === 'mth' ? o.cls.name + '→' : '') + o.name, open: it.open,
+            hasLabel: labels.length > 0, label: labels.join(' › '),
+            valText: fmtInt(o.i.reach) + ' tests · ' + o.i.pct,
+            aria: o.name + ': Impact ' + col.label + ', ' + fmtInt(o.i.reach) + ' of ' + fmtInt(T) + ' tests' + (dim ? ' (hidden by filter)' : ''),
+            style: 'grid-row: ' + (r + 1) + '; grid-column: ' + (cc + 1) + '; box-sizing: border-box; border-radius: 0; margin: 0; border-top: ' + top + '; border-left: ' + left + '; border-right: ' + right + '; border-bottom: ' + bottom + '; padding: ' + pt + ' ' + pr + ' ' + pb + ' ' + pl + '; display: flex; background: transparent; cursor: pointer; text-align: left; font: inherit; color: ' + col.fg + '; opacity: ' + (dim ? 0.14 : 1),
+            inner: 'flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0.125rem; padding: 0.375rem 0.5rem; overflow: hidden; background: ' + col.bg + '; color: ' + col.fg
+          };
+        });
+        gCols = 'repeat(' + N + ', ' + CELL[0] + 'px)';
+        gRowH = CELL[1] + 'px';
+        const gs = [], gseen = {};
+        items.forEach((it) => [it.outer, it.inner].forEach((g) => {
+          if (!g) return;
+          if (!gseen[g.id]) { gseen[g.id] = { g, count: 0 }; gs.push(gseen[g.id]); }
+          gseen[g.id].count++;
+        }));
+        gGroups = gs.map(({ g, count }) => ({
+          kind: g.kind === 'cls' ? 'Class' : 'Package', name: g.obj.name, bg: g.obj.i.c.bg, open: g.open,
+          meta: count + ' ' + mUnit + ' · ' + g.obj.i.c.label + (showValues ? ' · ' + g.obj.i.pct : ''),
+          border: (items.some((it) => it.outer && it.outer.id === g.id) ? '3px solid' : g.kind === 'cls' ? '2px dashed' : '2px solid') + ' var(--sapTextColor)',
+          aria: (g.kind === 'cls' ? 'Class ' : 'Package ') + g.obj.name + ', Impact ' + g.obj.i.c.label + '. Zoom in'
+        }));
+        }
+      }
+      unit = mUnit;
+      shown = ORDER.reduce((n, kk) => n + (match(kk) ? fCount[kk] : 0), 0);
+      mCrumbs = [{ label: 'All packages', go: go({ mLevel: 'pkg', mScope: null }) }];
+      const chain = scopePkg ? scopePkg.path : scopeCls ? scopeCls.pkg.path : [];
+      chain.forEach((name) => mCrumbs.push({ label: name, go: go({ mLevel: 'cls', mScope: { type: 'pkg', id: name }, mGroupCls: 'pkg' }) }));
+      if (scopeCls) mCrumbs.push({ label: scopeCls.name, go: go({ mLevel: 'mth', mScope: { type: 'cls', id: scopeCls.name } }) });
+      mCrumbs.forEach((cr, idx) => { cr.isCurrent = idx === mCrumbs.length - 1; cr.isLink = !cr.isCurrent; });
+    }
+
+    const setFilter = (f) => this.setState({ filter: f });
+    const filterItems = ORDER.map((kk) => {
+      const on = filt.indexOf(kk) >= 0;
+      return { label: LVL[kk].label, bg: LVL[kk].bg, on, count: fCount[kk], design: on ? 'Default' : 'Transparent',
+        toggle: () => setFilter(on ? filt.filter((x) => x !== kk) : filt.concat([kk])) };
+    });
+
+    return {
+      yes: true,
+      tab, isTable: tab === 'table' || isList, isMatrix: tab === 'matrix',
+      tabs: [{ key: 'table', text: 'Packages', icon: 'product' }, { key: 'cls', text: 'Classes', icon: 'document' }, { key: 'mth', text: 'Methods', icon: 'list' }, { key: 'matrix', text: 'Matrix', icon: 'grid' }],
+      groupHeader: tab === 'cls' ? 'Package / class' : tab === 'mth' ? 'Class / method' : 'Package / sub-package',
+      hasCrumbs: !isList,
+      setTab: (kk) => this.setState({ tab: kk }),
+      filterItems, fActive, fEmpty: tab === 'table' && fActive && shown === 0,
+      fSummary: fActive ? shown + ' ' + unit + (tab === 'matrix' ? ' highlighted' : ' shown') + ' · Impact: ' + ORDER.filter((kk) => filt.indexOf(kk) >= 0).map((kk) => LVL[kk].label).join(', ') : 'No selection = all levels',
+      clearFilter: () => setFilter([]),
+      showValues, hideValues: !showValues,
+      toggleValues: (v) => this.setState({ showValues: typeof v === 'boolean' ? v : !showValues }),
+      crumbs, goUp, hasParent: level > 0,
+      levelLabel: isList ? 'Overview' : ['All packages', 'Package', 'Class', 'Method'][level],
+      title: tab === 'cls' ? 'All classes' : tab === 'mth' ? 'All methods' : M ? M.name : C ? C.name : P ? P.label : 'Change impact',
+      cur: { c: ni.c, pct: ni.pct, reach: fmtInt(ni.reach), aria: 'Impact ' + ni.c.label + ', ' + ni.pct + ' of tests' },
+      tests: fmtInt(T), callsText: fmtInt(calls), critical, childUnit, childCount: childObjs.length,
+      impactMsg, impactDesign,
+      segments, legend, distAria,
+      distTitle: 'Distribution of ' + childUnit + ' by impact',
+      cols: level === 3
+        ? (showValues ? '56px minmax(0, 1fr) 110px 80px 240px' : '56px minmax(0, 1fr) 110px 240px')
+        : (showValues ? 'minmax(0, 1fr) 150px 90px 240px' : 'minmax(0, 1fr) 150px 240px'),
+      sortKey,
+      sortItems: [{ key: 'struct', text: 'Structure' }, { key: 'impact', text: 'Largest impact first' }],
+      setSort: (kk) => this.setState({ sort: kk }),
+      showSort: level < 3,
+      isGrouped: level === 0, isFlat: level === 1 || level === 2, isCode: level === 3,
+      groups, rows, codeRows, tableTitle, tableSubtitle, nameHeader, metaHeader,
+      mLevel, mTop, mTitle, mCrumbs,
+      mSub: mCount + ' ' + mUnit + (scope && mLevel !== 'pkg' ? ' in the selected scope' : '') + ' · tile width and colour show the impact',
+      mLevelItems: [{ key: 'pkg', text: 'Packages' }, { key: 'cls', text: 'Classes' }, { key: 'mth', text: 'Methods' }],
+      setMLevel: (kk) => this.setState({ mLevel: kk }),
+      isMCls: mLevel === 'cls', isMMth: mLevel === 'mth',
+      mView, isGrid: mView === 'grid', isTiles: mView === 'tiles',
+      mViewItems: [{ key: 'grid', text: 'Grid' }, { key: 'tiles', text: 'Tiles' }],
+      setMView: (kk) => this.setState({ mView: kk }),
+      gCells, gGroups, gCols, gRowH, hasGroups: gGroups.length > 0, pBoxes, pCells, pCols, pTree, pSize,
+      isCellGrid: mView === 'grid' && !useMosaic, isPkgBoxes: useMosaic,
+      mFrameHint: useMosaic && mLevel === 'cls'
+        ? 'Grid: all fields sit on a grid of equal cells. A package is a rectangle of cells; its name is in the first cell, the other cells hold its classes and sub-packages. Each level is inset a little and one shade darker; only top-level packages have a black border.'
+        : useMosaic
+        ? 'Grid: all fields sit on a grid of equal cells. A package is a rectangle of cells; its name is in the first cell, the other cells hold its sub-packages. Each level is inset a little and one shade darker; only top-level packages have a black border.'
+        : mView === 'grid'
+        ? 'Grid: objects run row by row, groups may wrap, so their frame can take the shape of an L or a staircase. Thick line = outer group, thin solid line = package, dashed line = class; 3 px of space inside every line. The name of a group is in its first cell.'
+        : 'Solid frame = package, dashed frame = class. Wider tiles = more affected tests.',
+      mGroupCls, mGroupMth,
+      mGroupClsItems: [{ key: 'none', text: 'No frame' }, { key: 'pkg', text: 'Package as frame' }],
+      mGroupMthItems: [{ key: 'none', text: 'No frame' }, { key: 'cls', text: 'Class as frame' }, { key: 'clspkg', text: 'Class and package as frame' }],
+      setMGroupCls: (kk) => this.setState({ mGroupCls: kk }),
+      setMGroupMth: (kk) => this.setState({ mGroupMth: kk }),
+      mHint: mLevel === 'pkg' ? 'Sub-packages sit inside their parent package. Click a package to zoom into its classes.'
+        : mLevel === 'cls' ? 'Click a class to zoom into its methods, click a package frame to zoom into its classes.'
+        : 'Click a method to open its code in the Packages tab.'
+    };
+  }
+}
+</script>
+    </body>
+
+</html>
