@@ -26,7 +26,7 @@ npx skills update code-importance        # update the skill in this project
 npx skills update code-importance -g     # update a global (user-level) install
 ```
 
-`npx skills list` shows which skills are installed and where.
+`npx skills list` shows the skills installed in this project; `npx skills list -g` shows global ones.
 
 ## What it does
 

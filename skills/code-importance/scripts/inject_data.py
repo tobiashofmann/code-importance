@@ -8,7 +8,9 @@ import json, re, sys
 def inject(model, tpl):
     """Return the template text with the model's data and number of tests filled in."""
     data = json.dumps(model["packages"], ensure_ascii=False)
-    data = data.replace("</", "<\\/")          # never close the <script> early
+    # escape every "<": "</script" would close the <script> early, and "<!--" followed by
+    # "<script" would make the parser skip the real </script>. < is the same in JSON and JS.
+    data = data.replace("<", "\\u003c")
     marker = "/*@@COVERAGE_DATA@@*/\n    return [];"
     if marker in tpl:
         out = tpl.replace(marker, "return " + data + ";", 1)

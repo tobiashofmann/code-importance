@@ -27,19 +27,32 @@ from collections import defaultdict, OrderedDict
 #         "methods": [(name, start_line)], "lines": {line_no: hits}, "binary": bool}
 
 def parse_lcov(path):
-    units, cur = [], None
+    units, cur, fnl = [], None, {}
     for raw in open(path, encoding="utf-8", errors="replace"):
         line = raw.strip()
         if line.startswith("SF:"):
             f = line[3:]
-            cur = {"file": f, "pkg": os.path.dirname(f).replace("\\", "/"),
+            # "key": files that differ only in extension (foo.ts, foo.tsx) must stay apart when merging
+            cur = {"file": f, "key": f, "pkg": os.path.dirname(f).replace("\\", "/"),
                    "name": os.path.splitext(os.path.basename(f))[0],
                    "methods": [], "lines": {}, "binary": False}
+            fnl = {}
         elif cur is None:
             continue
         elif line.startswith("FN:"):
-            ln, name = line[3:].split(",", 1)
-            cur["methods"].append((name, int(ln)))
+            # FN:<start>,<name> (lcov 1.x, Istanbul) or FN:<start>,<end>,<name> (lcov 2.x)
+            m = re.match(r"(\d+),(?:\d+,)?(.*)", line[3:])
+            if m:
+                cur["methods"].append((m.group(2), int(m.group(1))))
+        elif line.startswith("FNL:"):
+            # lcov 2.2+: FNL:<index>,<start>[,<end>] and FNA:<index>,<hits>,<name>
+            parts = line[4:].split(",")
+            if len(parts) >= 2:
+                fnl[parts[0]] = int(parts[1])
+        elif line.startswith("FNA:"):
+            parts = line[4:].split(",", 2)
+            if len(parts) == 3 and parts[0] in fnl:
+                cur["methods"].append((parts[2], fnl[parts[0]]))
         elif line.startswith("DA:"):
             parts = line[3:].split(",")
             cur["lines"][int(parts[0])] = int(float(parts[1]))
@@ -73,19 +86,33 @@ def parse_jacoco(root):
         for sf in pkg.findall("sourcefile"):
             src_lines[sf.get("name")] = {int(l.get("nr")): (1 if int(l.get("ci", "0")) > 0 else 0)
                                          for l in sf.findall("line") if int(l.get("mi", "0")) + int(l.get("ci", "0")) > 0}
+        # inner and anonymous classes ($) belong to their outer class
+        outers = OrderedDict()
         for cls in pkg.findall("class"):
-            sfn = cls.get("sourcefilename")
-            methods = [(m.get("name"), int(m.get("line"))) for m in cls.findall("method") if m.get("line")]
-            methods = [(n, l) for n, l in methods if n not in ("<clinit>",)]
-            starts = sorted(l for _, l in methods)
-            lines = src_lines.get(sfn, {})
-            if starts:
-                lo = starts[0]
-                lines = {k: v for k, v in lines.items() if k >= lo - 1}
-            units.append({"file": (pname + "/" + sfn) if sfn else None, "pkg": pname,
-                          "name": cls.get("name", "").split("/")[-1].split("$")[0],
-                          "methods": methods, "lines": lines, "binary": True})
-    # inner classes ($) share the outer class name: merge them
+            name = cls.get("name", "").split("/")[-1].split("$")[0]
+            o = outers.setdefault(name, {"sfn": cls.get("sourcefilename"), "methods": []})
+            # synthetic lambda methods lie inside other methods and would split them
+            o["methods"] += [(m.get("name"), int(m.get("line"))) for m in cls.findall("method")
+                             if m.get("line") and m.get("name") != "<clinit>"
+                             and not m.get("name", "").startswith("lambda$")]
+        # several top-level classes in one source file: each gets the lines from its
+        # first method up to the line before the next class's first method
+        starts_in_file = defaultdict(list)
+        for o in outers.values():
+            if o["methods"]:
+                starts_in_file[o["sfn"]].append(min(l for _, l in o["methods"]))
+        for name, o in outers.items():
+            sfn, lines = o["sfn"], src_lines.get(o["sfn"], {})
+            if o["methods"]:
+                lo = min(l for _, l in o["methods"])
+                later = [s for s in starts_in_file[sfn] if s > lo]
+                hi = min(later) - 1 if later else float("inf")
+                lines = {k: v for k, v in lines.items() if lo - 1 <= k < hi}
+            elif starts_in_file[sfn]:
+                lines = {}  # no methods of its own; the file's lines belong to the other classes
+            units.append({"file": (pname + "/" + sfn) if sfn else None, "pkg": pname, "name": name,
+                          "methods": o["methods"], "lines": lines, "binary": True})
+    # the same package can appear in several groups of a multi-module report: merge
     merged = OrderedDict()
     for u in units:
         k = (u["pkg"], u["name"])
@@ -232,11 +259,15 @@ def main():
     per_test_files = sorted(f for pat in a.per_test for f in glob.glob(pat, recursive=True))
 
     # ---- collect units; with per-test files, hits = number of distinct tests covering a line
+    if a.per_test and a.reports:
+        sys.exit("Pass either report files or --per-test, not both: with --per-test the reports would be ignored.")
+    if a.per_test and not per_test_files:
+        sys.exit("--per-test matched no files: %s" % ", ".join(a.per_test))
     if per_test_files:
         merged = OrderedDict()
         for f in per_test_files:
             for u in parse_any(f):
-                k = (u["pkg"], u["name"])
+                k = u.get("key") or (u["pkg"], u["name"])
                 m = merged.setdefault(k, {**u, "lines": defaultdict(int), "methods": list(u["methods"])})
                 m["methods"] = list(OrderedDict.fromkeys(m["methods"] + u["methods"]))
                 for ln, h in u["lines"].items():
