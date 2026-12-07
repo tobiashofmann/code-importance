@@ -19,6 +19,15 @@ npx skills add tobiashofmann/code-importance -a claude-code   # install for one 
 
 Then ask your agent something like *"Show me the change impact of this project"* or *"Which classes are risky to change?"*.
 
+## Update
+
+```bash
+npx skills update code-importance        # update the skill in this project
+npx skills update code-importance -g     # update a global (user-level) install
+```
+
+`npx skills list` shows which skills are installed and where.
+
 ## What it does
 
 1. **Collects coverage data.** The agent uses your coverage file, or runs the tests itself if it has the project.
