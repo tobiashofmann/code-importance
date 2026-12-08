@@ -18,6 +18,7 @@ The screen is a finished template in `templates/Impact.dc.html`. You only supply
 Paths are relative to this skill's folder.
 
 - `scripts/coverage_to_model.py`: reads lcov, Cobertura XML and JaCoCo XML and writes the data model as JSON.
+- `scripts/abap_per_test.py`: exact per-test counts for off-stack ABAP (abaplint transpiler, ABAP Unit on Node.js); writes the data model directly.
 - `scripts/build_site.py`: builds the local HTML file from the data model (step 3).
 - `scripts/inject_data.py`: puts the data model into the template or into an existing Impact artboard on a canvas (step 5).
 - `templates/Impact.dc.html`: the change-impact screen, the single source for both outputs.
@@ -38,6 +39,18 @@ Ask for the files if you don't have them yet. If you have the project, run the t
 **ABAP package hierarchy:** coverage files only know a class's direct package. For parent and sub-packages you need a mapping package → parent package as JSON, e.g. `{"ZSD_ORDER_API": "ZSD_ORDER"}`. You get it from table `TDEVC` (fields `DEVCLASS`, `PARENTCL`) or from the person. Pass it with `--package-map`.
 
 **Exact numbers (recommended):** the impact is the number of *distinct* tests that run through an object. Only coverage per test or per test class (one coverage file each) gives this exactly. Pass such files with `--per-test 'path/*.info'`. Without them, the number of affected tests is estimated from hit counts, and loops count several times.
+
+**Off-stack ABAP (abaplint transpiler, ABAP Unit on Node.js):** use `scripts/abap_per_test.py` instead of steps 1 and 2. It runs every test method alone and counts, per ABAP method, the distinct tests that call it, so the numbers are exact. The lcov of such projects is not usable for this: c8 maps the transpiled JavaScript back to the ABAP lines, but uncalled methods often show 1 hit and method names are lost. Signs of such a project: `abap_transpile.json`, an `output/index.mjs` runner, npm scripts that call `abap_transpile`.
+
+```bash
+npm run abap:transpile          # or the project's test script, so output/ is current
+python3 -I scripts/abap_per_test.py --src src --runner output/index.mjs --lcov coverage/lcov.info --package <ABAP package> > model.json
+```
+
+- `--lcov` is optional and only fills the line hits of the code view (an lcov mapped to the `.abap` files, e.g. from `c8 --reporter=lcov`). Without it, executable lines show their method's test count.
+- `--package` names the top-level package (default: the project folder's name). Sub-folders of `--src` become sub-packages.
+- It covers global classes and their local classes; test classes, interfaces, CDS views, programs and function groups are not shown. A test that fails when run alone is named in `notes`.
+- It writes a temporary runner next to `--runner` and removes it again. Then continue with step 3.
 
 ## Step 2: Convert into the data model
 

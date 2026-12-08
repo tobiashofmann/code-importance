@@ -54,6 +54,14 @@ python3 -I skills/code-importance/scripts/build_site.py model.json change-impact
 
 For ABAP package hierarchies, pass a parent-package mapping (from table `TDEVC`) with `--package-map`.
 
+**Off-stack ABAP** (abaplint transpiler, ABAP Unit on Node.js): `scripts/abap_per_test.py` runs every test method alone and counts, per ABAP method, the distinct tests that call it. The numbers are exact, and no coverage export is needed:
+
+```bash
+python3 -I skills/code-importance/scripts/abap_per_test.py --src src --runner output/index.mjs --package ZMY_PKG > model.json
+```
+
+It needs Node.js and transpiled code (`output/`). An lcov mapped to the `.abap` files can be passed with `--lcov` for the line hits of the code view.
+
 ## How to read the screen
 
 **Impact** is the number of distinct tests that run through an object, divided by the number of all tests:
@@ -84,6 +92,7 @@ Keep in mind:
 ## Requirements
 
 - Python 3 (standard library only)
+- Only for `abap_per_test.py`: Node.js and an ABAP project transpiled with the abaplint transpiler
 - A current browser to open the result (tested in Chrome)
 - Only for the optional canvas output: a Design canvas with the SAP Fiori Design System installed under `project/ds/sapfiori/`
 
@@ -93,6 +102,7 @@ Keep in mind:
 skills/code-importance/
   SKILL.md                      # instructions for the agent
   scripts/coverage_to_model.py  # coverage report → data model (JSON)
+  scripts/abap_per_test.py      # off-stack ABAP: exact per-test counts → data model (JSON)
   scripts/build_site.py         # data model → local, self-contained HTML file
   scripts/inject_data.py        # data model → screen on a Design canvas (optional)
   templates/Impact.dc.html      # the change-impact screen (single source for both outputs)
